@@ -152,7 +152,7 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
     h1: 88, h3: 90, kt: 3.6, kapak: "yok", mentese: "sag", kapakAci: 35,
     ara: true, araY: 8, araCek: 70,
     ust: true, toplam: 230, ustRaf: 0, ustAci: 25,
-    tavan: 244, kirisAlti: false, kiris: 231.6, kapiG: 68.5, kapiY: 201,
+    tavan: 244, kirisAlti: false, kiris: 231.6, kapiG: 68.5, kapiY: 201, duzPaket: true,
     makine: true, boschAc: false,
     vW: 59.7, vH: 84.5, vD: 58.2, vK: 0,
     bW: 59.8, bH: 84.2, bD: 61.3, bK: 3.5,
@@ -215,7 +215,8 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
       { k: "kirisAlti", l: "Dolap kirişin altında", t: "bool" },
       { k: "kiris", l: "Kiriş altı yüksekliği", t: "num", min: 180, max: 320, step: 0.1, u: "cm", show: function () { return S.kirisAlti; } },
       { k: "kapiG", l: "Banyo kapısı net genişlik (kasa içi)", t: "num", min: 50, max: 120, step: 0.5, u: "cm" },
-      { k: "kapiY", l: "Banyo kapısı net yükseklik", t: "num", min: 150, max: 250, step: 0.5, u: "cm" }
+      { k: "kapiY", l: "Banyo kapısı net yükseklik", t: "num", min: 150, max: 250, step: 0.5, u: "cm" },
+      { k: "duzPaket", l: "Düz paket gelecek, banyoda kurulacak", t: "bool" }
     ]},
     { title: "Makineler", items: [
       { k: "makine", l: "Makineleri göster", t: "bool" },
@@ -673,8 +674,12 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
     /* kapıdan geçiş: kutunun en küçük ölçüsü kapı genişliğinden, ikincisi kapı yüksekliğinden küçük olmalı */
     var mods = [["M1", c.m1H]]; if (c.ara) mods.push(["M2", c.aH]); mods.push([c.ara ? "M3" : "M2", c.m2H]); if (c.ust) mods.push([c.ara ? "M4" : "M3", c.uH]);
     var fail = mods.filter(function (m) { var s = [c.Wt, c.D, m[1]].sort(function (a, b) { return a - b; }); return !(s[0] <= S.kapiG - 1 && s[1] <= S.kapiY - 1); });
-    L.push([fail.length ? "bad" : "ok", "Kapıdan geçiş (kurulu modül)", fail.length ? fail.map(function (m) { return m[0]; }).join(", ") + " geçmez" : "hepsi geçer",
-      fail.length ? "Kapı " + fmt(S.kapiG) + " cm, modülün en dar yanı " + fmt(Math.min(c.Wt, c.D)) + " cm. Bu modüller banyoda parça parça kurulmalı ya da derinlik " + fmt(S.kapiG - 2) + " cm'ye inmeli" : "Her modül kapıdan yan çevrilerek girer"]);
+    if (fail.length && S.duzPaket) {
+      L.push(["ok", "Kapıdan geçiş", "düz paket", fail.map(function (m) { return m[0]; }).join(" ve ") + " kurulu halde " + fmt(S.kapiG) + " cm kapıdan geçmediği için parça halinde gelip banyoda kurulacak; diğerleri kurulu gelebilir"]);
+    } else {
+      L.push([fail.length ? "bad" : "ok", "Kapıdan geçiş (kurulu modül)", fail.length ? fail.map(function (m) { return m[0]; }).join(", ") + " geçmez" : "hepsi geçer",
+        fail.length ? "Kapı " + fmt(S.kapiG) + " cm, modülün en dar yanı " + fmt(Math.min(c.Wt, c.D)) + " cm. Bu modüller banyoda parça parça kurulmalı ya da derinlik " + fmt(S.kapiG - 2) + " cm'ye inmeli" : "Her modül kapıdan yan çevrilerek girer"]);
+    }
     var longest = Math.max(c.m1H, c.m2H, c.uH, c.Dc);
     L.push([Math.min(longest, c.Dc) <= S.kapiG - 1 ? "ok" : "bad", "Kapıdan geçiş (tek tek paneller)", "en uzun " + fmt(longest) + " cm", "Düz paket gelirse hepsi rahat girer"]);
     L.push(["info", "Kurutma makinesini yerleştirme", "yerden " + fmt(c.dryBase) + " cm", "İki kişi kaldırıp önden kaydırır. Fiş ve hortum, arka kesikten makine itilmeden önce bağlanır"]);
