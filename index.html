@@ -144,7 +144,7 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
 <script>
 (function () {
   "use strict";
-  var KEY = "camasir-dolabi-3b-v9";
+  var KEY = "camasir-dolabi-3b-v10";
   var DEF = {
     alan: 81, pay: 1, yanRaf: true, yanGen: 13.5, yanTaraf: "sol", cekme: 75, cekmeUst: 0,
     sgG: 11, sgD: 47, sgY: 49,
@@ -152,7 +152,7 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
     h1: 88, h3: 90, kt: 3.6, kapak: "yok", mentese: "sag", kapakAci: 35,
     ara: true, araY: 8, araCek: 70,
     ust: true, toplam: 230, ustRaf: 0, ustAci: 25,
-    tavan: 244, kirisAlti: false, kiris: 231.6,
+    tavan: 244, kirisAlti: false, kiris: 231.6, kapiG: 68.5, kapiY: 201,
     makine: true, boschAc: false,
     vW: 59.7, vH: 84.5, vD: 58.2, vK: 0,
     bW: 59.8, bH: 84.2, bD: 61.3, bK: 3.5,
@@ -210,10 +210,12 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
       { k: "ustRaf", l: "Raf sayısı", t: "num", min: 0, max: 3, step: 1, u: "adet", show: function () { return S.ust; } },
       { k: "ustAci", l: "Kapak açıklığı", t: "range", min: 0, max: 110, step: 1, u: "°", show: function () { return S.ust; } }
     ]},
-    { title: "Tavan", items: [
+    { title: "Banyo (montaj kontrolü)", items: [
       { k: "tavan", l: "Tavan yüksekliği", t: "num", min: 200, max: 320, step: 0.1, u: "cm" },
       { k: "kirisAlti", l: "Dolap kirişin altında", t: "bool" },
-      { k: "kiris", l: "Kiriş altı yüksekliği", t: "num", min: 180, max: 320, step: 0.1, u: "cm", show: function () { return S.kirisAlti; } }
+      { k: "kiris", l: "Kiriş altı yüksekliği", t: "num", min: 180, max: 320, step: 0.1, u: "cm", show: function () { return S.kirisAlti; } },
+      { k: "kapiG", l: "Banyo kapısı net genişlik (kasa içi)", t: "num", min: 50, max: 120, step: 0.5, u: "cm" },
+      { k: "kapiY", l: "Banyo kapısı net yükseklik", t: "num", min: 150, max: 250, step: 0.5, u: "cm" }
     ]},
     { title: "Makineler", items: [
       { k: "makine", l: "Makineleri göster", t: "bool" },
@@ -668,6 +670,14 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
     if (c.ust) {
       L.push([st(c.uH - 2 * c.t, 15, 10), "Üst dolap iç yüksekliği", fmt(c.uH - 2 * c.t) + " cm", "Kapak yerden " + fmt(c.H) + "–" + fmt(c.Htot) + " cm; uzanmak için basamak gerekebilir"]);
     }
+    /* kapıdan geçiş: kutunun en küçük ölçüsü kapı genişliğinden, ikincisi kapı yüksekliğinden küçük olmalı */
+    var mods = [["M1", c.m1H]]; if (c.ara) mods.push(["M2", c.aH]); mods.push([c.ara ? "M3" : "M2", c.m2H]); if (c.ust) mods.push([c.ara ? "M4" : "M3", c.uH]);
+    var fail = mods.filter(function (m) { var s = [c.Wt, c.D, m[1]].sort(function (a, b) { return a - b; }); return !(s[0] <= S.kapiG - 1 && s[1] <= S.kapiY - 1); });
+    L.push([fail.length ? "bad" : "ok", "Kapıdan geçiş (kurulu modül)", fail.length ? fail.map(function (m) { return m[0]; }).join(", ") + " geçmez" : "hepsi geçer",
+      fail.length ? "Kapı " + fmt(S.kapiG) + " cm, modülün en dar yanı " + fmt(Math.min(c.Wt, c.D)) + " cm. Bu modüller banyoda parça parça kurulmalı ya da derinlik " + fmt(S.kapiG - 2) + " cm'ye inmeli" : "Her modül kapıdan yan çevrilerek girer"]);
+    var longest = Math.max(c.m1H, c.m2H, c.uH, c.Dc);
+    L.push([Math.min(longest, c.Dc) <= S.kapiG - 1 ? "ok" : "bad", "Kapıdan geçiş (tek tek paneller)", "en uzun " + fmt(longest) + " cm", "Düz paket gelirse hepsi rahat girer"]);
+    L.push(["info", "Kurutma makinesini yerleştirme", "yerden " + fmt(c.dryBase) + " cm", "İki kişi kaldırıp önden kaydırır. Fiş ve hortum, arka kesikten makine itilmeden önce bağlanır"]);
     var kgs = [c.kg[1]]; if (c.ara) kgs.push(c.kg[3]); kgs.push(c.kg[2]); if (c.ust) kgs.push(c.kg[4]);
     L.push(["info", "Modül ağırlıkları (yaklaşık)", kgs.map(function (k) { return Math.round(k); }).join(" / ") + " kg", "Makineler, şişelikler ve raylar hariç; iki kişi taşır"]);
     if (S.kapak !== "yok") L.push(["warn", "Kurutma havalandırması", "", "Kapak kapalıyken kurutma ısınır: çalışırken kapağı açık bırakın"]);
