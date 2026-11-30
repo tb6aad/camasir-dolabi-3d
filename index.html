@@ -144,12 +144,12 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
 <script>
 (function () {
   "use strict";
-  var KEY = "camasir-dolabi-3b-v8";
+  var KEY = "camasir-dolabi-3b-v9";
   var DEF = {
     alan: 81, pay: 1, yanRaf: true, yanGen: 13.5, yanTaraf: "sol", cekme: 75, cekmeUst: 0,
     sgG: 11, sgD: 47, sgY: 49,
     derinlik: 72, t: 1.8, arka: true, arkaKesim: true, renk: "kirik",
-    h1: 88, h3: 90, kapak: "yok", mentese: "sag", kapakAci: 35,
+    h1: 88, h3: 90, kt: 3.6, kapak: "yok", mentese: "sag", kapakAci: 35,
     ara: true, araY: 8, araCek: 70,
     ust: true, toplam: 230, ustRaf: 0, ustAci: 25,
     tavan: 244, kirisAlti: false, kiris: 231.6,
@@ -191,9 +191,10 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
       { k: "arkaKesim", l: "Arka kesim (tesisat için 45 × 30 cm)", t: "bool", show: function () { return S.arka; } },
       { k: "renk", l: "Renk", t: "swatch" }
     ]},
-    { title: "Modül 1 ve 2: makineler", items: [
-      { k: "h1", l: "Modül 1: çamaşır makinesi bölmesi", t: "range", min: 80, max: 100, step: 0.5, u: "cm" },
-      { k: "h3", l: "Modül 2: kurutma makinesi bölmesi", t: "range", min: 80, max: 100, step: 0.5, u: "cm" },
+    { title: "Makine bölmeleri", items: [
+      { k: "h1", l: "Çamaşır makinesi bölmesi", t: "range", min: 80, max: 100, step: 0.5, u: "cm" },
+      { k: "h3", l: "Kurutma makinesi bölmesi", t: "range", min: 80, max: 100, step: 0.5, u: "cm" },
+      { k: "kt", l: "Kurutma makinesinin altındaki taban", t: "sel", opts: KALINLIK, num: true },
       { k: "kapak", l: "Makine kapakları", t: "seg", opts: [["yok", "Yok"], ["tek", "Tek"], ["cift", "Çift"]] },
       { k: "mentese", l: "Menteşe tarafı", t: "seg", opts: [["sol", "Sol"], ["sag", "Sağ"]], show: function () { return S.kapak === "tek"; } },
       { k: "kapakAci", l: "Makine kapağı açıklığı", t: "range", min: 0, max: 110, step: 1, u: "°", show: function () { return S.kapak !== "yok"; } }
@@ -438,7 +439,7 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
     /* yığın (alttan): M1 çamaşır · kayar tabla bölmesi (isteğe bağlı) · M2 kurutma · üst dolap */
     c.h1 = S.h1; c.m1Top = S.h1 + t;
     c.ara = S.ara; c.aH = c.ara ? S.araY : 0; c.aTop = c.m1Top + c.aH;
-    c.m2Bot = c.aTop; c.dryBase = c.m2Bot + t; c.H = c.dryBase + S.h3 + t;
+    c.kt = S.kt; c.m2Bot = c.aTop; c.dryBase = c.m2Bot + c.kt; c.H = c.dryBase + S.h3 + t;
     c.m1H = c.m1Top; c.m2H = c.H - c.m2Bot;
     c.ust = S.ust; c.Htot = c.ust ? Math.max(S.toplam, c.H + 2 * t + 8) : c.H; c.uH = c.Htot - c.H;
     c.trayW = c.iW - 2.6; c.trayD = c.Dc - 2;
@@ -459,7 +460,7 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
     if (S.yanRaf) { P.push([1, "Ara dikme", 1, Dc, S.h1, t, "şişelik rayları buna"]); P.push([1, "Şişelik tabanı", 1, c.sIn, Dc, t, ""]); P.push([1, "Şişelik ön paneli", 1, c.Ws - 0.4, c.fr[0][1] - c.fr[0][0], t, "4 kenar bant"]); }
     if (S.arka) P.push([1, "Arka panel" + (S.arkaKesim ? " (kesikli)" : ""), 1, c.Wt, c.m1H, 0.8, ""]);
     P.push([2, "Dış yan panel", 2, Dc, S.h3, t, "taban ile tavan arasında"]);
-    P.push([2, "Taban, tam genişlik", 1, W, Dc, t, "alttaki modüle oturur, kurutma bunun üstünde; ön + 2 yan kenar bant"]);
+    P.push([2, "Taban, tam genişlik", 1, W, Dc, c.kt, (c.kt > t ? "2 × 18 mm yapıştırılmış; " : "") + "alttaki modüle oturur, kurutma bunun üstünde; ön + 2 yan kenar bant"]);
     P.push([2, "Tavan, tam genişlik", 1, W, Dc, t, "ön + 2 yan kenar bant"]);
     if (S.yanRaf) { P.push([2, "Ara dikme", 1, Dc, S.h3, t, ""]); P.push([2, "Şişelik ön paneli", 1, c.Ws - 0.4, c.fr[1][1] - c.fr[1][0], t, "4 kenar bant"]); }
     if (S.arka) P.push([2, "Arka panel" + (S.arkaKesim ? " (kesikli)" : ""), 1, c.Wt, c.m2H, 0.8, ""]);
@@ -658,6 +659,7 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
     L.push([st(c.vRear, 8, 5), "Çamaşır makinesi arka boşluk", fmt(c.vRear) + " cm", "Su giriş ve tahliye hortumu için"]);
     L.push([st(c.bRear, 5, 3), "Kurutma makinesi arka boşluk", fmt(c.bRear) + " cm", null]);
     L.push([c.panelTop <= 180 ? "ok" : c.panelTop <= 192 ? "warn" : "bad", "Kurutma paneli yerden", fmt(c.panelTop) + " cm", "180 cm üstü rahatsız eder"]);
+    L.push([c.kt >= 3.6 || !c.ara ? "ok" : "warn", "Kurutma altı taban", fmt(c.kt * 10) + " mm", c.ara ? "Altında kayar tabla boşluğu var, taban sadece kenarlardan taşınır: 36 mm önerilir" : "Alttaki modülün tavanına tam yüzeyle basar"]);
     if (S.yanRaf) {
       L.push([st(c.sPay, 0.6, 0.3), "Şişelik yan payı", fmt(c.sPay) + " cm", "Bölme içi " + fmt(c.sIn) + " cm, şişelik " + fmt(S.sgG) + " cm; raylar ara dikmeye"]);
       L.push([Math.min(c.comp1, c.comp2) >= S.sgY + 2 ? "ok" : "bad", "Şişelik bölme yükseklikleri", fmt(c.comp1) + " / " + fmt(c.comp2) + " cm", "Alt / üst; şişelik " + fmt(S.sgY) + " cm"]);
