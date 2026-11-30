@@ -131,7 +131,7 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
     <section class="grp">
       <h2>Parça listesi (modül modül)</h2>
       <div class="tablewrap"><table id="parts"></table></div>
-      <p class="note">Ölçüler cm. Her modül kendi başına bir kutu: dış yanlar modül boyunca, yatay parçalar yanların arasına girer, arka panel arkaya bindirilir. Ağırlıklar 18 mm MDF Lam için yaklaşık değerdir. Kesimden önce marangozla teyit edin.</p>
+      <p class="note">Ölçüler cm. Her modül kendi başına bir kutu. Modüllerin birleştiği tahtalar (M1 tavanı, M2 tabanı ve tavanı, M3 tabanı) tam genişlikte: yan paneller bunların üstüne/altına oturur, üstteki modül alttakinin üstüne tam yüzeyle basar. Arka panel arkaya bindirilir. Ağırlıklar 18 mm MDF Lam için yaklaşık değerdir. Kesimden önce marangozla teyit edin.</p>
     </section>
     <section class="grp">
       <button type="button" class="reset" id="reset">Varsayılan değerlere dön</button>
@@ -444,13 +444,14 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
     c.leafU = (c.Wt - 0.4 - 0.3) / 2;
     /* parça listesi: [modül, ad, adet, a, b, kalınlık(cm), not] */
     var P = [], Dc = c.Dc, iW = c.iW;
-    P.push([1, "Dış yan panel", 2, Dc, c.m1H, t, ""]);
-    P.push([1, "Tavan (kurutmanın altı)", 1, iW, Dc, t, "M2 tabanıyla birlikte 36 mm"]);
+    var W = c.Wt;
+    P.push([1, "Dış yan panel", 2, Dc, S.h1, t, "tavanın altında biter"]);
+    P.push([1, "Tavan, tam genişlik", 1, W, Dc, t, "yanların üstüne oturur; ön + 2 yan kenar bant"]);
     if (S.yanRaf) { P.push([1, "Ara dikme", 1, Dc, S.h1, t, "şişelik rayları buna"]); P.push([1, "Şişelik tabanı", 1, c.sIn, Dc, t, ""]); P.push([1, "Şişelik ön paneli", 1, c.Ws - 0.4, c.fr[0][1] - c.fr[0][0], t, "4 kenar bant"]); }
     if (S.arka) P.push([1, "Arka panel" + (S.arkaKesim ? " (kesikli)" : ""), 1, c.Wt, c.m1H, 0.8, ""]);
-    P.push([2, "Dış yan panel", 2, Dc, c.m2H, t, ""]);
-    P.push([2, "Taban", 1, iW, Dc, t, "kurutma bunun üstüne"]);
-    P.push([2, "Tavan", 1, iW, Dc, t, ""]);
+    P.push([2, "Dış yan panel", 2, Dc, S.h3, t, "taban ile tavan arasında"]);
+    P.push([2, "Taban, tam genişlik", 1, W, Dc, t, "M1'in tavanına oturur, kurutma bunun üstünde; ön + 2 yan kenar bant"]);
+    P.push([2, "Tavan, tam genişlik", 1, W, Dc, t, "ön + 2 yan kenar bant"]);
     if (S.yanRaf) { P.push([2, "Ara dikme", 1, Dc, S.h3, t, ""]); P.push([2, "Şişelik ön paneli", 1, c.Ws - 0.4, c.fr[1][1] - c.fr[1][0], t, "4 kenar bant"]); }
     if (S.arka) P.push([2, "Arka panel" + (S.arkaKesim ? " (kesikli)" : ""), 1, c.Wt, c.m2H, 0.8, ""]);
     if (doors) {
@@ -458,8 +459,9 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
       P.push([1, "Makine kapağı", n, dw, c.fr[0][1] - c.fr[0][0], t, ""]); P.push([2, "Makine kapağı", n, dw, c.fr[1][1] - c.fr[1][0], t, ""]);
     }
     if (c.ust) {
-      P.push([3, "Yan panel", 2, Dc, c.uH, t, ""]);
-      P.push([3, "Taban ve tavan", 2, iW, Dc, t, ""]);
+      P.push([3, "Yan panel", 2, Dc, c.uH - t, t, "tabanın üstünde durur"]);
+      P.push([3, "Taban, tam genişlik", 1, W, Dc, t, "M2'nin tavanına oturur; ön + 2 yan kenar bant"]);
+      P.push([3, "Tavan", 1, iW, Dc, t, "yanların arasına girer"]);
       if (S.ustRaf > 0) P.push([3, "Raf", S.ustRaf, iW, Dc - 1, t, ""]);
       if (S.arka) P.push([3, "Arka panel", 1, c.Wt, c.uH, 0.8, ""]);
       P.push([3, "Kapak", 2, c.leafU, c.uH - 0.4, t, "4 kenar bant, 2'şer menteşe"]);
@@ -497,19 +499,20 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
     var holeX = (c.cx - c.X0) - 22.5;
 
     /* Modül 1: çamaşır makinesi + alt şişelik */
-    panel(g1, c.X0, c.X0 + t, 0, c.m1Top); panel(g1, c.X1 - t, c.X1, 0, c.m1Top);
-    panel(g1, c.X0 + t, c.X1 - t, S.h1, c.m1Top);
+    /* birleşim tahtaları tam genişlikte: yan paneller bunların altında/üstünde durur */
+    panel(g1, c.X0, c.X0 + t, 0, S.h1); panel(g1, c.X1 - t, c.X1, 0, S.h1);
+    panel(g1, c.X0, c.X1, S.h1, c.m1Top);
     if (c.div) { panel(g1, c.div[0], c.div[1], 0, S.h1); panel(g1, c.si0, c.si1, 0, t); }
     if (S.arka) backPanel(g1, c.X0, 0, c.Wt, c.m1H, -c.D / 2, c.tb, S.arkaKesim ? [[holeX, 45, 45, 30]] : [], hdf);
     /* Modül 2: kurutma makinesi + üst şişelik */
-    panel(g2, c.X0, c.X0 + t, c.m1Top, c.H); panel(g2, c.X1 - t, c.X1, c.m1Top, c.H);
-    panel(g2, c.X0 + t, c.X1 - t, c.m1Top, c.dryBase); panel(g2, c.X0 + t, c.X1 - t, c.H - t, c.H);
+    panel(g2, c.X0, c.X0 + t, c.dryBase, c.H - t); panel(g2, c.X1 - t, c.X1, c.dryBase, c.H - t);
+    panel(g2, c.X0, c.X1, c.m1Top, c.dryBase); panel(g2, c.X0, c.X1, c.H - t, c.H);
     if (c.div) panel(g2, c.div[0], c.div[1], c.dryBase, c.H - t);
     if (S.arka) backPanel(g2, c.X0, c.m1Top, c.Wt, c.m2H, -c.D / 2, c.tb, S.arkaKesim ? [[holeX, t + 45, 45, 30]] : [], hdf);
     /* Modül 3: üst dolap */
     if (c.ust) {
-      panel(g3, c.X0, c.X0 + t, c.H, c.Htot); panel(g3, c.X1 - t, c.X1, c.H, c.Htot);
-      panel(g3, c.X0 + t, c.X1 - t, c.H, c.H + t); panel(g3, c.X0 + t, c.X1 - t, c.Htot - t, c.Htot);
+      panel(g3, c.X0, c.X0 + t, c.H + t, c.Htot); panel(g3, c.X1 - t, c.X1, c.H + t, c.Htot);
+      panel(g3, c.X0, c.X1, c.H, c.H + t); panel(g3, c.X0 + t, c.X1 - t, c.Htot - t, c.Htot);
       var nR = S.ustRaf, gapR = (c.uH - 2 * t - nR * t) / (nR + 1);
       for (var i = 1; i <= nR; i++) { var ry = c.H + t + i * gapR + (i - 1) * t; box(g3, c.iW, t, c.Dc - 1, 0, ry + t / 2, (zc0 + zc1) / 2 - 0.5, carcass, edge); }
       if (S.arka) backPanel(g3, c.X0, c.H, c.Wt, c.uH, -c.D / 2, c.tb, [], hdf);
