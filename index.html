@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="tr">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<title>Çamaşır Dolabı 3B</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Yerleşim: solda 3B sahne, sağda parametre paneli; dar ekranda sahne üstte, panel altta */
+:root {
+  --bg: #edf0f3;
+  --panel: #ffffff;
+  --fg: #18212b;
+  --muted: #5b6876;
+  --line: #d6dde4;
+  --chip: #e4e9ef;
+  --accent: #2b59c3;
+  --accent-fg: #ffffff;
+  --dim: #d7263d;
+  --ok: #1d7f47;
+  --warn: #a86a12;
+  --bad: #c0292f;
+  --scene: #e6eaee;
+  --floor: #cdc6ba;
+  --wall: #f3f4f6;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151b; --panel: #171f28; --fg: #e5eaf0; --muted: #93a0ae; --line: #293440; --chip: #212b36;
+    --accent: #7ea4ff; --accent-fg: #0a1224; --dim: #ff5c70; --ok: #4fd189; --warn: #f2c14e; --bad: #ff6f6f;
+    --scene: #19212a; --floor: #3b362f; --wall: #232c36; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151b; --panel: #171f28; --fg: #e5eaf0; --muted: #93a0ae; --line: #293440; --chip: #212b36;
+  --accent: #7ea4ff; --accent-fg: #0a1224; --dim: #ff5c70; --ok: #4fd189; --warn: #f2c14e; --bad: #ff6f6f;
+  --scene: #19212a; --floor: #3b362f; --wall: #232c36; color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  padding-block: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  border-bottom: 1px solid var(--line); background: var(--panel);
+}
+h1 { font-family: var(--font-display); font-size: 19px; font-weight: 700; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-family: var(--font-mono); font-size: 12px; background: var(--chip); color: var(--fg); padding: 4px 9px; border-radius: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip b { font-weight: 600; color: var(--muted); font-family: var(--font-body); margin-right: 4px; }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 360px; }
+.stage { position: relative; min-width: 0; min-height: 0; background: var(--scene); }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.views { position: absolute; top: 12px; left: 12px; display: flex; gap: 4px; background: var(--panel); padding: 4px; border-radius: 8px; border: 1px solid var(--line); }
+.views button, .seg button {
+  font: 500 13px var(--font-body); color: var(--fg); background: transparent; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer;
+}
+.views button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+.views button:focus-visible, .seg button:focus-visible, input:focus-visible, select:focus-visible, .sw:focus-visible, .reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hint { position: absolute; bottom: 10px; left: 12px; font-size: 12px; color: var(--muted); background: var(--panel); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); }
+aside { background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; min-width: 0; padding-block: 6px 24px; }
+section.grp { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+section.grp h2 { font-family: var(--font-display); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 10px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; margin-bottom: 9px; }
+.row label { font-size: 13px; min-width: 0; }
+.row input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); margin: 0; }
+.num { display: flex; align-items: center; gap: 4px; }
+.num input { width: 70px; font: 500 13px var(--font-mono); text-align: right; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font-variant-numeric: tabular-nums; }
+.num span { font-size: 12px; color: var(--muted); min-width: 26px; }
+select { font: 500 13px var(--font-body); padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.tog { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 9px; cursor: pointer; }
+.tog input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+.seg { display: inline-flex; background: var(--chip); border-radius: 8px; padding: 3px; gap: 2px; }
+.mgrid { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 5px 6px; align-items: center; font-size: 12px; }
+.mgrid .h { color: var(--muted); font-size: 11px; text-align: center; }
+.mgrid input { width: 100%; min-width: 0; font: 500 12px var(--font-mono); text-align: right; padding: 4px 5px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.sw { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; padding: 0; }
+.sw[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--panel) inset; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.checks li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; font-size: 13px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; transform: translateY(1px); }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); } .dot.info { background: var(--muted); }
+.checks .v { font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.checks .n { grid-column: 2 / -1; color: var(--muted); font-size: 12px; margin-top: -3px; }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { text-align: left; padding: 5px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; font-size: 11px; }
+td.m { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.sub td { color: var(--muted); font-weight: 600; padding-top: 10px; }
+.note { font-size: 12px; color: var(--muted); margin: 8px 0 0; line-height: 1.45; }
+.reset { font: 500 13px var(--font-body); color: var(--accent); background: none; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+@media (max-width: 820px) {
+  body { overflow: auto; height: auto; }
+  main { grid-template-columns: minmax(0, 1fr); }
+  .stage { height: 58vh; min-height: 340px; }
+  aside { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<header>
+  <h1>Çamaşır Dolabı 3B</h1>
+  <div class="chips" id="chips"></div>
+</header>
+<main>
+  <div class="stage" id="stage">
+    <canvas id="view" aria-label="Dolabın üç boyutlu görünümü"></canvas>
+    <div class="views" role="group" aria-label="Kamera">
+      <button type="button" data-view="3d" aria-pressed="true">3B</button>
+      <button type="button" data-view="on" aria-pressed="false">Ön</button>
+      <button type="button" data-view="yan" aria-pressed="false">Yan</button>
+      <button type="button" data-view="ust" aria-pressed="false">Üst</button>
+    </div>
+    <div class="hint">Sürükle: döndür · Tekerlek: yakınlaştır · Sağ tık: kaydır</div>
+  </div>
+  <aside id="panel">
+    <section class="grp">
+      <h2>Kontrol</h2>
+      <ul class="checks" id="checks"></ul>
+    </section>
+    <div id="form"></div>
+    <section class="grp">
+      <h2>Parça listesi</h2>
+      <div class="tablewrap"><table id="parts"></table></div>
+      <p class="note">Ölçüler cm. Yan paneller boydan, yatay parçalar yanların arasına girer, arka panel arkaya bindirilir. Kesimden önce marangozla teyit edin.</p>
+    </section>
+    <section class="grp">
+      <button type="button" class="reset" id="reset">Varsayılan değerlere dön</button>
+    </section>
+  </aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  "use strict";
+  var KEY = "camasir-dolabi-3b-v3";
+  var DEF = {
+    alan: 81, pay: 1, yanRaf: true, yanGen: 13.5, yanTaraf: "sol", yanRafSay: 3, yanTip: "sepet", cekme: 75, cekmeUst: 0,
+    sgG: 11, sgD: 47, sgY: 49,
+    derinlik: 72, t: 1.8, tabla: false, arka: true, arkaKesim: true, renk: "kirik",
+    h1: 88, h2: 0, h3: 90, ts1: 1.8, ts2: 3.6,
+    kapak: "cift", mentese: "sag", kapakAci: 35,
+    makine: true, boschAc: false,
+    vW: 59.7, vH: 84.5, vD: 58.2, vK: 0,
+    bW: 59.8, bH: 84.2, bD: 61.3, bK: 3.5,
+    olcu: true, duvar: true, insan: true
+  };
+  var RENKLER = [
+    ["kirik", "Kırık beyaz", "#ece7dd"], ["beyaz", "Beyaz", "#f6f6f4"], ["keten", "Keten", "#d8d0c0"],
+    ["mese", "Açık meşe", "#c9a57a"], ["antrasit", "Antrasit", "#41464d"]
+  ];
+  var S = Object.assign({}, DEF);
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) Object.assign(S, saved); } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  function fmt(n) { return (Math.round(n * 10) / 10).toLocaleString("tr-TR", { maximumFractionDigits: 1 }); }
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888"; }
+
+  /* ---------- Form ---------- */
+  var KALINLIK = [["1.8", "18 mm"], ["3.6", "36 mm"]];
+  var GROUPS = [
+    { title: "Alan", items: [
+      { k: "alan", l: "Duvar arası genişlik", t: "num", min: 50, max: 200, step: 0.5, u: "cm" },
+      { k: "pay", l: "Duvar payı (toplam)", t: "num", min: 0, max: 5, step: 0.5, u: "cm" },
+      { k: "yanRaf", l: "Yanında raf modülü", t: "bool" },
+      { k: "yanGen", l: "Raf modülü genişliği", t: "range", min: 8, max: 40, step: 0.5, u: "cm", show: function () { return S.yanRaf; } },
+      { k: "yanTaraf", l: "Raf modülü tarafı", t: "seg", opts: [["sol", "Sol"], ["sag", "Sağ"]], show: function () { return S.yanRaf; } },
+      { k: "yanTip", l: "Modül tipi", t: "seg", opts: [["sepet", "Şişelik"], ["kayar", "Boy kayar"], ["sabit", "Sabit"]], show: function () { return S.yanRaf; } },
+      { k: "cekme", l: "Dışarı çekme (alt)", t: "range", min: 0, max: 100, step: 1, u: "%", show: function () { return S.yanRaf && S.yanTip !== "sabit"; } },
+      { k: "cekmeUst", l: "Üst şişeliği çek", t: "range", min: 0, max: 100, step: 1, u: "%", show: function () { return S.yanRaf && S.yanTip === "sepet"; } },
+      { k: "sgG", l: "Şişelik genişliği (ray dahil)", t: "num", min: 8, max: 30, step: 0.5, u: "cm", show: function () { return S.yanRaf && S.yanTip === "sepet"; } },
+      { k: "sgD", l: "Şişelik derinliği", t: "num", min: 30, max: 65, step: 0.5, u: "cm", show: function () { return S.yanRaf && S.yanTip === "sepet"; } },
+      { k: "sgY", l: "Şişelik yüksekliği", t: "num", min: 20, max: 85, step: 0.5, u: "cm", show: function () { return S.yanRaf && S.yanTip === "sepet"; } },
+      { k: "yanRafSay", l: "Raf sayısı", t: "num", min: 0, max: 8, step: 1, u: "adet", show: function () { return S.yanRaf && S.yanTip !== "sepet"; } }
+    ]},
+    { title: "Gövde", items: [
+      { k: "derinlik", l: "Derinlik (arka panel dahil)", t: "range", min: 55, max: 90, step: 0.5, u: "cm" },
+      { k: "t", l: "Panel kalınlığı", t: "sel", opts: KALINLIK, num: true },
+      { k: "tabla", l: "Alt tabla (çamaşır makinesi tablaya basar)", t: "bool" },
+      { k: "arka", l: "Arka panel (8 mm HDF)", t: "bool" },
+      { k: "arkaKesim", l: "Arka kesim (tesisat için 45 × 30 cm)", t: "bool", show: function () { return S.arka; } },
+      { k: "renk", l: "Renk", t: "swatch" }
+    ]},
+    { title: "Bölmeler (alttan)", items: [
+      { k: "h1", l: "Alt bölme: çamaşır makinesi", t: "range", min: 80, max: 100, step: 0.5, u: "cm" },
+      { k: "ts1", l: "Çamaşır üstü raf", t: "sel", opts: KALINLIK, num: true, show: function () { return S.h2 > 0; } },
+      { k: "h2", l: "Orta açık bölme (0 = yok)", t: "range", min: 0, max: 40, step: 0.5, u: "cm" },
+      { k: "ts2", l: "Kurutma altı raf", t: "sel", opts: KALINLIK, num: true },
+      { k: "h3", l: "Üst bölme: kurutma makinesi", t: "range", min: 80, max: 100, step: 0.5, u: "cm" }
+    ]},
+    { title: "Kapaklar", items: [
+      { k: "kapak", l: "Makine bölmeleri", t: "seg", opts: [["yok", "Yok"], ["tek", "Tek"], ["cift", "Çift"]] },
+      { k: "mentese", l: "Menteşe tarafı", t: "seg", opts: [["sol", "Sol"], ["sag", "Sağ"]], show: function () { return S.kapak === "tek"; } },
+      { k: "kapakAci", l: "Kapak açıklığı", t: "range", min: 0, max: 110, step: 1, u: "°", show: function () { return S.kapak !== "yok"; } }
+    ]},
+    { title: "Makineler", items: [
+      { k: "makine", l: "Makineleri göster", t: "bool" },
+      { k: "boschAc", l: "Kurutma makinesinin kapağını aç", t: "bool", show: function () { return S.makine; } },
+      { k: "_mgrid", t: "mgrid" }
+    ]},
+    { title: "Görünüm", items: [
+      { k: "olcu", l: "Ölçüler", t: "bool" },
+      { k: "duvar", l: "Duvarlar", t: "bool" },
+      { k: "insan", l: "180 cm insan figürü", t: "bool" }
+    ]}
+  ];
+
+  var formEl = document.getElementById("form");
+  function renderForm() {
+    formEl.innerHTML = "";
+    GROUPS.forEach(function (g) {
+      var sec = document.createElement("section"); sec.className = "grp";
+      var h = document.createElement("h2"); h.textContent = g.title; sec.appendChild(h);
+      g.items.forEach(function (it) {
+        if (it.show && !it.show()) return;
+        var id = "f-" + it.k;
+        if (it.t === "bool") {
+          var lab = document.createElement("label"); lab.className = "tog";
+          var cb = document.createElement("input"); cb.type = "checkbox"; cb.id = id; cb.checked = !!S[it.k];
+          cb.addEventListener("change", function () { set(it.k, cb.checked, true); });
+          lab.appendChild(cb); lab.appendChild(document.createTextNode(it.l)); sec.appendChild(lab); return;
+        }
+        if (it.t === "mgrid") { sec.appendChild(machineGrid()); return; }
+        var row = document.createElement("div"); row.className = "row";
+        var l = document.createElement("label"); l.textContent = it.l; l.htmlFor = id; row.appendChild(l);
+        if (it.t === "num" || it.t === "range") {
+          var box = document.createElement("div"); box.className = "num";
+          var n = document.createElement("input"); n.type = "number"; n.id = id; n.min = it.min; n.max = it.max; n.step = it.step; n.value = S[it.k];
+          var u = document.createElement("span"); u.textContent = it.u || "";
+          box.appendChild(n); box.appendChild(u); row.appendChild(box);
+          var r = null;
+          if (it.t === "range") {
+            r = document.createElement("input"); r.type = "range"; r.id = id + "-r"; r.min = it.min; r.max = it.max; r.step = it.step; r.value = S[it.k];
+            r.setAttribute("aria-label", it.l);
+            r.addEventListener("input", function () { n.value = r.value; set(it.k, parseFloat(r.value), false); });
+            row.appendChild(r);
+          }
+          n.addEventListener("change", function () {
+            var v = parseFloat(n.value); if (isNaN(v)) v = DEF[it.k];
+            v = Math.min(it.max, Math.max(it.min, v)); n.value = v; if (r) r.value = v; set(it.k, v, it.k === "h2" || it.k === "yanRafSay");
+          });
+        } else if (it.t === "sel") {
+          var s = document.createElement("select"); s.id = id;
+          it.opts.forEach(function (o) { var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; if (String(S[it.k]) === o[0]) op.selected = true; s.appendChild(op); });
+          s.addEventListener("change", function () { set(it.k, it.num ? parseFloat(s.value) : s.value, false); });
+          row.appendChild(s);
+        } else if (it.t === "seg") {
+          var seg = document.createElement("div"); seg.className = "seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", it.l);
+          it.opts.forEach(function (o) {
+            var b = document.createElement("button"); b.type = "button"; b.id = id + "-" + o[0]; b.textContent = o[1];
+            b.setAttribute("aria-pressed", S[it.k] === o[0] ? "true" : "false");
+            b.addEventListener("click", function () { set(it.k, o[0], true); });
+            seg.appendChild(b);
+          });
+          row.appendChild(seg);
+        } else if (it.t === "swatch") {
+          var sw = document.createElement("div"); sw.className = "swatches"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "Renk");
+          RENKLER.forEach(function (c) {
+            var b = document.createElement("button"); b.type = "button"; b.className = "sw"; b.id = id + "-" + c[0]; b.title = c[1];
+            b.setAttribute("aria-label", c[1]); b.style.background = c[2]; b.setAttribute("aria-pressed", S.renk === c[0] ? "true" : "false");
+            b.addEventListener("click", function () { set("renk", c[0], true); });
+            sw.appendChild(b);
+          });
+          row.style.gridTemplateColumns = "minmax(0,1fr)"; row.appendChild(sw);
+        }
+        sec.appendChild(row);
+      });
+      formEl.appendChild(sec);
+    });
+  }
+  function machineGrid() {
+    var wrap = document.createElement("div");
+    var g = document.createElement("div"); g.className = "mgrid";
+    ["", "En", "Boy", "Derin", "Kapak"].forEach(function (t) { var d = document.createElement("div"); d.className = "h"; d.textContent = t; g.appendChild(d); });
+    [["v", "Vestel CMI 96301"], ["b", "Bosch WQJ2420XTR"]].forEach(function (m) {
+      var n = document.createElement("div"); n.textContent = m[1]; n.style.fontSize = "12px"; g.appendChild(n);
+      ["W", "H", "D", "K"].forEach(function (s) {
+        var k = m[0] + s, inp = document.createElement("input"); inp.type = "number"; inp.step = 0.1; inp.min = 0; inp.id = "f-" + k; inp.value = S[k];
+        inp.setAttribute("aria-label", m[1] + " " + { W: "genişlik", H: "yükseklik", D: "derinlik", K: "kapak çıkıntısı" }[s]);
+        inp.addEventListener("change", function () { var v = parseFloat(inp.value); if (isNaN(v) || v < 0) v = DEF[k]; inp.value = v; set(k, v, false); });
+        g.appendChild(inp);
+      });
+    });
+    wrap.appendChild(g);
+    var p = document.createElement("p"); p.className = "note";
+    p.textContent = "cm. Kapak: gövdenin önünden taşan kapak payı. Vestel'in 58,2 cm derinliğine kapağın dahil olup olmadığını şerit metreyle kontrol edin.";
+    wrap.appendChild(p);
+    return wrap;
+  }
+  function set(k, v, rerenderForm) {
+    S[k] = v; save();
+    if (rerenderForm) renderForm();
+    build();
+  }
+  document.getElementById("reset").addEventListener("click", function () { S = Object.assign({}, DEF); save(); renderForm(); build(); setView("3d"); });
+
+  /* ---------- Three.js ---------- */
+  var stage = document.getElementById("stage");
+  var canvas = document.getElementById("view");
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(35, 1, 1, 5000);
+  var controls = new THREE.OrbitControls(camera, canvas);
+  controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 60; controls.maxDistance = 1400;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8d8478, 0.75));
+  var sun = new THREE.DirectionalLight(0xffffff, 0.75);
+  sun.position.set(160, 320, 260); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  var sc = sun.shadow.camera; sc.left = -220; sc.right = 220; sc.top = 260; sc.bottom = -60; sc.near = 50; sc.far = 900;
+  scene.add(sun);
+  var fill = new THREE.DirectionalLight(0xffffff, 0.25); fill.position.set(-200, 150, 100); scene.add(fill);
+
+  function resize() {
+    var w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage);
+
+  var root = null, last = null;
+  function dispose(obj) {
+    obj.traverse(function (o) {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { if (m.map) m.map.dispose(); m.dispose(); }); }
+    });
+  }
+  function mat(color, opts) { return new THREE.MeshStandardMaterial(Object.assign({ color: color, roughness: 0.72, metalness: 0.02 }, opts || {})); }
+  function box(parent, w, h, d, x, y, z, material, edgeColor) {
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m);
+    if (edgeColor) {
+      var e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: edgeColor, transparent: true, opacity: 0.55 }));
+      m.add(e);
+    }
+    return m;
+  }
+  function rod(parent, len, axis, x, y, z, material) {
+    var m = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, len, 10), material);
+    if (axis === "x") m.rotation.z = Math.PI / 2; else if (axis === "z") m.rotation.x = Math.PI / 2;
+    m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m;
+  }
+  /* yatay ölçü çizgisi ve etiketler */
+  function label(text, color, bg, size) {
+    var c = document.createElement("canvas"), ctx = c.getContext("2d");
+    var px = 44, font = "600 " + px + "px 'JetBrains Mono', Consolas, monospace";
+    ctx.font = font; var w = Math.ceil(ctx.measureText(text).width) + 28, h = px + 20;
+    c.width = w; c.height = h; ctx.font = font;
+    ctx.fillStyle = bg; roundRect(ctx, 0, 0, w, h, 12); ctx.fill();
+    ctx.fillStyle = color; ctx.textBaseline = "middle"; ctx.textAlign = "center"; ctx.fillText(text, w / 2, h / 2 + 2);
+    var tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+    var s = size || 4.2; sp.scale.set(s * w / h, s, 1); sp.renderOrder = 20; return sp;
+  }
+  function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function dim(parent, a, b, off, text, col, bg) {
+    var o = off.clone(), on = o.clone().normalize();
+    var a2 = a.clone().add(o), b2 = b.clone().add(o);
+    var pts = [a.clone().add(on.clone().multiplyScalar(1)), a2.clone().add(on.clone().multiplyScalar(1.5)),
+               b.clone().add(on.clone().multiplyScalar(1)), b2.clone().add(on.clone().multiplyScalar(1.5)), a2, b2];
+    var dir = b2.clone().sub(a2).normalize();
+    var tick = dir.clone().add(on).normalize().multiplyScalar(1.4);
+    pts.push(a2.clone().sub(tick), a2.clone().add(tick), b2.clone().sub(tick), b2.clone().add(tick));
+    var g = new THREE.BufferGeometry().setFromPoints(pts);
+    var l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: col, depthTest: false, transparent: true }));
+    l.renderOrder = 19; parent.add(l);
+    var sp = label(text, col, bg); sp.position.copy(a2.clone().add(b2).multiplyScalar(0.5).add(on.clone().multiplyScalar(3.2))); parent.add(sp);
+  }
+
+  /* çamaşır / kurutma makinesi modeli */
+  function machine(parent, w, h, d, k, x, yBase, zFront, kind, doorOpen) {
+    var g = new THREE.Group(); parent.add(g);
+    var bodyCol = kind === "bosch" ? 0xb8bdc4 : 0xf1f2f3;
+    var body = box(g, w, h, d, x, yBase + h / 2, zFront - d / 2, mat(bodyCol, { roughness: 0.45, metalness: kind === "bosch" ? 0.35 : 0.05 }), 0x7d858f);
+    body.castShadow = true;
+    box(g, w - 1, 11, 0.4, x, yBase + h - 6.5, zFront + 0.2, mat(kind === "bosch" ? 0x2f343a : 0xdfe2e5), null);
+    var knob = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 1.6, 32), mat(0x9aa2ab, { metalness: 0.5, roughness: 0.35 }));
+    knob.rotation.x = Math.PI / 2; knob.position.set(x + (kind === "bosch" ? 6 : 4), yBase + h - 6.5, zFront + 0.9); g.add(knob);
+    var disp = new THREE.Mesh(new THREE.PlaneGeometry(12, 4.5), new THREE.MeshBasicMaterial({ color: kind === "bosch" ? 0x6fd3ff : 0x111418 }));
+    disp.position.set(x + 18, yBase + h - 6.5, zFront + 0.45); g.add(disp);
+    var r = kind === "bosch" ? 21.5 : 20.5, cy = yBase + (kind === "bosch" ? h * 0.47 : h * 0.44), prot = Math.max(k, 0.8);
+    var pivot = new THREE.Group(); pivot.position.set(x - r, cy, zFront); g.add(pivot);
+    var door = new THREE.Group(); door.position.set(r, 0, 0); pivot.add(door);
+    var ring = new THREE.Mesh(new THREE.CylinderGeometry(r, r, prot, 48), mat(kind === "bosch" ? 0x9aa1a9 : 0xe9ebed, { metalness: 0.3, roughness: 0.35 }));
+    ring.rotation.x = Math.PI / 2; ring.position.z = prot / 2; ring.castShadow = true; door.add(ring);
+    var glass = new THREE.Mesh(new THREE.CircleGeometry(r * 0.72, 48), mat(0x2a3440, { roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.85 }));
+    glass.position.z = prot + 0.05; door.add(glass);
+    pivot.rotation.y = doorOpen ? -THREE.MathUtils.degToRad(100) : 0;
+    return g;
+  }
+
+  function person(parent, x, z, col) {
+    var g = new THREE.Group(), m = mat(col, { roughness: 0.9 });
+    var leg = new THREE.CylinderGeometry(6, 5, 84, 16);
+    var l1 = new THREE.Mesh(leg, m); l1.position.set(-7, 42, 0); g.add(l1);
+    var l2 = new THREE.Mesh(leg, m); l2.position.set(7, 42, 0); g.add(l2);
+    var torso = new THREE.Mesh(new THREE.CylinderGeometry(17, 14, 62, 20), m); torso.position.set(0, 84 + 31, 0); g.add(torso);
+    var neck = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 8, 12), m); neck.position.set(0, 150, 0); g.add(neck);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(10.5, 24, 16), m); head.position.set(0, 169.5, 0); g.add(head);
+    g.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
+    g.position.set(x, 0, z); parent.add(g);
+  }
+
+  function backPanel(parent, x0, w, hTot, z, tb, holes, material) {
+    var sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(w, 0); sh.lineTo(w, hTot); sh.lineTo(0, hTot); sh.lineTo(0, 0);
+    holes.forEach(function (hl) { var p = new THREE.Path(); p.moveTo(hl[0], hl[1]); p.lineTo(hl[0] + hl[2], hl[1]); p.lineTo(hl[0] + hl[2], hl[1] + hl[3]); p.lineTo(hl[0], hl[1] + hl[3]); p.lineTo(hl[0], hl[1]); sh.holes.push(p); });
+    var geo = new THREE.ExtrudeGeometry(sh, { depth: tb, bevelEnabled: false });
+    var m = new THREE.Mesh(geo, material); m.position.set(x0, 0, z); m.castShadow = true; m.receiveShadow = true; parent.add(m);
+    var e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), new THREE.LineBasicMaterial({ color: 0x8a8a84, transparent: true, opacity: 0.5 })); m.add(e);
+  }
+
+  function door(parent, xHinge, w, y0, y1, zFront, t, side, angle, material, handleMat) {
+    var pivot = new THREE.Group(); pivot.position.set(xHinge, 0, zFront); parent.add(pivot);
+    var h = y1 - y0, sgn = side === "sol" ? 1 : -1;
+    var d = box(pivot, w, h, t, sgn * w / 2, y0 + h / 2, t / 2, material, 0x7c776c);
+    box(pivot, 1.2, Math.min(24, h * 0.35), 1.6, sgn * (w - 3.5), y0 + h / 2, t + 0.8, handleMat, null);
+    pivot.rotation.y = -sgn * THREE.MathUtils.degToRad(angle);
+    return d;
+  }
+
+  /* ---------- Hesap ---------- */
+  function calc() {
+    var c = {};
+    c.t = S.t; c.D = S.derinlik; c.tb = S.arka ? 0.8 : 0; c.Dc = c.D - c.tb;
+    c.Wt = S.alan - S.pay; c.Ws = S.yanRaf ? S.yanGen : 0; c.Wm = c.Wt - c.Ws;
+    c.xL = -c.Wt / 2 + (S.yanRaf && S.yanTaraf === "sol" ? c.Ws : 0); c.xR = c.xL + c.Wm; c.cx = (c.xL + c.xR) / 2;
+    c.sxL = S.yanTaraf === "sol" ? -c.Wt / 2 : c.xR; c.sxR = c.sxL + c.Ws;
+    c.yBase = S.tabla ? c.t : 0;
+    c.y1 = c.yBase + S.h1;
+    if (S.h2 > 0) { c.s1 = [c.y1, S.ts1]; c.y2 = c.y1 + S.ts1 + S.h2; c.s2 = [c.y2, S.ts2]; c.dryBase = c.y2 + S.ts2; }
+    else { c.s1 = null; c.s2 = [c.y1, S.ts2]; c.dryBase = c.y1 + S.ts2; }
+    c.topY = c.dryBase + S.h3; c.H = c.topY + c.t;
+    c.inW = c.Wm - 2 * c.t; c.sInW = c.Ws - 2 * c.t; c.sUse = c.sInW;
+    c.kayar = S.yanRaf && S.yanTip === "kayar";
+    c.sepet = S.yanRaf && S.yanTip === "sepet";
+    if (c.sepet) {
+      var lft = S.yanTaraf === "sol";
+      c.siX0 = lft ? c.sxL + c.t : c.xR; c.siX1 = lft ? c.xL : c.sxR - c.t;
+      c.sIn = c.siX1 - c.siX0; c.sUse = c.sIn; c.sPay = c.sIn - S.sgG;
+      var mid = c.s2[0] + c.s2[1] / 2; c.smY = mid - c.t / 2;
+      c.sb1 = c.t + 1; c.sb2 = c.smY + c.t + 1;
+      c.comp1 = c.smY - c.t; c.comp2 = c.H - c.t - (c.smY + c.t);
+      c.fr = [[0.5, mid - 0.15], [mid + 0.15, c.H - 0.2]];
+    }
+    if (c.kayar) {
+      c.Wu = c.Ws - 1; c.zB = -c.D / 2 + c.tb + 1; c.uy0 = 1.5; c.uy1 = c.H - c.t - 1.5; c.uh = c.uy1 - c.uy0;
+      c.sd = c.D / 2 - c.zB - c.t; c.nS = S.yanRafSay + 2; c.gapU = (c.uh - c.nS * c.t) / (c.nS - 1); c.sUse = c.Wu - 1;
+    }
+    var doors = S.kapak !== "yok";
+    c.doorT = doors ? c.t : 0;
+    c.zFront = c.D / 2; c.zBackIn = -c.D / 2 + c.tb;
+    c.vFront = doors ? c.zFront - 1 - S.vK : c.zFront; c.bFront = doors ? c.zFront - 1 - S.bK : c.zFront;
+    c.vRear = (c.vFront - S.vD) - c.zBackIn; c.bRear = (c.bFront - S.bD) - c.zBackIn;
+    c.panelTop = c.dryBase + S.bH;
+    c.openDepth = (c.bFront - S.bD) + 109.6 - (c.zFront + c.doorT);
+    return c;
+  }
+
+  function build() {
+    var c = calc(); last = c;
+    if (root) { scene.remove(root); dispose(root); }
+    root = new THREE.Group(); scene.add(root);
+    var col = { scene: css("--scene"), floor: css("--floor"), wall: css("--wall"), dim: css("--dim"), panel: css("--panel"), fg: css("--fg") };
+    scene.background = new THREE.Color(col.scene);
+    var renk = (RENKLER.filter(function (r) { return r[0] === S.renk; })[0] || RENKLER[0])[2];
+    var carcass = mat(renk), edge = 0x6f6a60;
+    var hdf = mat(new THREE.Color(renk).multiplyScalar(0.93));
+    var handle = mat(0x8c9198, { metalness: 0.6, roughness: 0.3 });
+
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), mat(col.floor, { roughness: 0.95 }));
+    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; root.add(floor);
+    if (S.duvar) {
+      var wm = mat(col.wall, { roughness: 0.95 });
+      var bw = new THREE.Mesh(new THREE.PlaneGeometry(500, 270), wm); bw.position.set(0, 135, -c.D / 2 - 0.2); bw.receiveShadow = true; root.add(bw);
+      var swm = mat(col.wall, { roughness: 0.95, transparent: true, opacity: 0.45, depthWrite: false });
+      [-1, 1].forEach(function (s) { var sw = new THREE.Mesh(new THREE.BoxGeometry(10, 270, c.D + 25), swm); sw.position.set(s * (S.alan / 2 + 5), 135, 12.5 - 0.2); root.add(sw); });
+    }
+
+    var t = c.t;
+    /* Ana dolap */
+    box(root, t, c.H, c.Dc, c.xL + t / 2, c.H / 2, c.zFront - c.Dc / 2, carcass, edge);
+    box(root, t, c.H, c.Dc, c.xR - t / 2, c.H / 2, c.zFront - c.Dc / 2, carcass, edge);
+    var zc = c.zFront - c.Dc / 2;
+    box(root, c.inW, t, c.Dc, c.cx, c.topY + t / 2, zc, carcass, edge);
+    if (S.tabla) box(root, c.inW, t, c.Dc, c.cx, t / 2, zc, carcass, edge);
+    if (c.s1) box(root, c.inW, c.s1[1], c.Dc, c.cx, c.s1[0] + c.s1[1] / 2, zc, carcass, edge);
+    box(root, c.inW, c.s2[1], c.Dc, c.cx, c.s2[0] + c.s2[1] / 2, zc, carcass, edge);
+    if (S.arka) {
+      var holes = [];
+      if (S.arkaKesim) { holes.push([(c.Wm - 45) / 2, c.yBase + 45, 45, 30]); holes.push([(c.Wm - 45) / 2, c.dryBase + 45, 45, 30]); }
+      backPanel(root, c.xL, c.Wm, c.H, -c.D / 2, c.tb, holes, hdf);
+    }
+    /* Yan raf modülü */
+    if (c.sepet && c.sIn > 2) {
+      var lftS = S.yanTaraf === "sol", chrome = mat(0xc9ced4, { metalness: 0.8, roughness: 0.25 });
+      box(root, t, c.H, c.Dc, (lftS ? c.sxL : c.sxR - t) + t / 2, c.H / 2, zc, carcass, edge);
+      var icx = (c.siX0 + c.siX1) / 2;
+      box(root, c.sIn, t, c.Dc, icx, t / 2, zc, carcass, edge);
+      box(root, c.sIn, t, c.Dc, icx, c.H - t / 2, zc, carcass, edge);
+      box(root, c.sIn, t, c.Dc, icx, c.smY + t / 2, zc, carcass, edge);
+      if (S.arka) backPanel(root, c.sxL, c.Ws, c.H, -c.D / 2, c.tb, [], hdf);
+      var railC = lftS ? c.siX1 - 0.65 : c.siX0 + 0.65;
+      var bx0 = lftS ? c.siX1 - S.sgG : c.siX0 + 1.3, bx1 = lftS ? c.siX1 - 1.3 : c.siX0 + S.sgG;
+      var bw = bx1 - bx0, bcx = (bx0 + bx1) / 2, fcx = (c.sxL + c.sxR) / 2;
+      var zBF = c.zFront - 0.5, zBB = zBF - S.sgD, zBm = (zBF + zBB) / 2;
+      [[c.sb1, S.cekme, c.fr[0], true], [c.sb2, S.cekmeUst, c.fr[1], false]].forEach(function (cf) {
+        var y0 = cf[0], Y = S.sgY, g = new THREE.Group(); g.position.z = S.sgD * cf[1] / 100; root.add(g);
+        var rOff = lftS ? 0.35 : -0.35;
+        [y0 + 4, y0 + Y - 8].forEach(function (ry) {
+          box(root, 0.6, 4, S.sgD, railC + rOff, ry, zBm, chrome, null);
+          box(g, 0.6, 3.2, S.sgD, railC - rOff, ry, zBm, chrome, null);
+        });
+        [y0 + 2, y0 + Y * 0.56].forEach(function (ty) {
+          box(g, bw, 0.3, S.sgD - 1, bcx, ty, zBm, chrome, null);
+          rod(g, S.sgD - 1, "z", bx0 + 0.3, ty + 6, zBm, chrome);
+          rod(g, S.sgD - 1, "z", bx1 - 0.3, ty + 6, zBm, chrome);
+          rod(g, bw, "x", bcx, ty + 6, zBB + 0.8, chrome);
+          rod(g, bw, "x", bcx, ty + 6, zBF - 0.8, chrome);
+        });
+        [[bx0 + 0.3, zBB + 0.8], [bx1 - 0.3, zBB + 0.8], [bx0 + 0.3, zBF - 0.8], [bx1 - 0.3, zBF - 0.8]].forEach(function (p) {
+          rod(g, Y - 2, "y", p[0], y0 + 2 + (Y - 2) / 2, p[1], chrome);
+        });
+        var fr = cf[2], fh = fr[1] - fr[0];
+        box(g, c.Ws - 0.4, fh, t, fcx, fr[0] + fh / 2, c.zFront + t / 2, carcass, edge);
+        box(g, 1.2, 20, 1.6, fcx, cf[3] ? fr[1] - 16 : fr[0] + 16, c.zFront + t + 0.8, handle, null);
+      });
+    } else if (c.kayar && c.Ws > 4) {
+      var kx = (c.sxL + c.sxR) / 2, rail = mat(0x9aa0a7, { metalness: 0.6, roughness: 0.35 });
+      box(root, c.Ws, t, c.Dc, kx, c.H - t / 2, zc, carcass, edge);
+      box(root, 3, 1.2, c.Dc - 2, kx, 0.6, zc, rail, null);
+      box(root, 3, 1.2, c.Dc - 2, kx, c.H - t - 0.6, zc, rail, null);
+      var u = new THREE.Group(); u.position.z = (c.D - 8) * S.cekme / 100; root.add(u);
+      var fH = c.H - 0.7;
+      box(u, c.Ws - 0.4, fH, t, kx, 0.5 + fH / 2, c.zFront + t / 2, carcass, edge);
+      box(u, 1.2, 40, 1.6, kx, Math.min(c.H * 0.55, 110), c.zFront + t + 0.8, handle, null);
+      box(u, c.Wu, c.uh, t, kx, c.uy0 + c.uh / 2, c.zB + t / 2, carcass, edge);
+      box(u, 2.2, 0.8, c.sd, kx, c.uy0 - 0.4, c.zB + t + c.sd / 2, rail, null);
+      var szc = c.zB + t + c.sd / 2, rodGeo = new THREE.CylinderGeometry(0.45, 0.45, c.sd, 12);
+      for (var k = 0; k < c.nS; k++) {
+        var yy = c.uy0 + k * (c.gapU + t);
+        box(u, c.Wu, t, c.sd, kx, yy + t / 2, szc, carcass, edge);
+        if (k < c.nS - 1) [-1, 1].forEach(function (s) {
+          var rod = new THREE.Mesh(rodGeo, rail); rod.rotation.x = Math.PI / 2;
+          rod.position.set(kx + s * (c.Wu / 2 - 0.5), yy + t + 6, szc); rod.castShadow = true; u.add(rod);
+        });
+      }
+    } else if (S.yanRaf && c.Ws > 2 * t) {
+      var sx = (c.sxL + c.sxR) / 2;
+      box(root, t, c.H, c.Dc, c.sxL + t / 2, c.H / 2, zc, carcass, edge);
+      box(root, t, c.H, c.Dc, c.sxR - t / 2, c.H / 2, zc, carcass, edge);
+      box(root, c.sInW, t, c.Dc, sx, t / 2, zc, carcass, edge);
+      box(root, c.sInW, t, c.Dc, sx, c.H - t / 2, zc, carcass, edge);
+      var n = S.yanRafSay, gap = (c.H - 2 * t - n * t) / (n + 1);
+      for (var i = 1; i <= n; i++) box(root, c.sInW, t, c.Dc, sx, t + i * gap + (i - 1) * t + t / 2, zc, carcass, edge);
+      if (S.arka) backPanel(root, c.sxL, c.Ws, c.H, -c.D / 2, c.tb, [], hdf);
+      c.sideGap = gap;
+    }
+    /* Makineler */
+    if (S.makine) {
+      machine(root, S.vW, S.vH, S.vD, S.vK, c.cx, c.yBase, c.vFront, "vestel", false);
+      machine(root, S.bW, S.bH, S.bD, S.bK, c.cx, c.dryBase, c.bFront, "bosch", S.boschAc);
+    }
+    /* Kapaklar */
+    if (S.kapak !== "yok") {
+      var gp = 0.2, dx0 = c.xL + gp, dx1 = c.xR - gp, a = S.kapakAci;
+      var lowTop = (c.s1 ? c.s1[0] + c.s1[1] / 2 : c.s2[0] + c.s2[1] / 2) - 0.15;
+      var upBot = c.s2[0] + c.s2[1] / 2 + 0.15;
+      var ranges = [[Math.max(c.yBase > 0 ? 0.2 : 0.5, 0.2), lowTop], [upBot, c.H - 0.2]];
+      if (!c.s1) { ranges = [[0.5, c.s2[0] + c.s2[1] / 2 - 0.15], [c.s2[0] + c.s2[1] / 2 + 0.15, c.H - 0.2]]; }
+      ranges.forEach(function (rg) {
+        if (S.kapak === "tek") {
+          var w = dx1 - dx0;
+          if (S.mentese === "sol") door(root, dx0, w, rg[0], rg[1], c.zFront, t, "sol", a, carcass, handle);
+          else door(root, dx1, w, rg[0], rg[1], c.zFront, t, "sag", a, carcass, handle);
+        } else {
+          var hw = (dx1 - dx0 - 0.3) / 2;
+          door(root, dx0, hw, rg[0], rg[1], c.zFront, t, "sol", a, carcass, handle);
+          door(root, dx1, hw, rg[0], rg[1], c.zFront, t, "sag", a, carcass, handle);
+        }
+      });
+      c.doorRanges = ranges;
+    }
+    if (S.insan) person(root, -S.alan / 2 - 48, c.D / 2 - 12, 0x7f8a96);
+
+    /* Ölçüler */
+    if (S.olcu) {
+      var V = THREE.Vector3, dc = col.dim, bg = col.panel, zf = c.zFront + c.doorT + 0.5;
+      var xl = -c.Wt / 2, xr = c.Wt / 2;
+      dim(root, new V(xl, c.H, zf), new V(xr, c.H, zf), new V(0, 16, 0), "toplam " + fmt(c.Wt), dc, bg);
+      if (S.yanRaf) {
+        dim(root, new V(c.xL, c.H, zf), new V(c.xR, c.H, zf), new V(0, 7, 0), fmt(c.Wm), dc, bg);
+        dim(root, new V(c.sxL, c.H, zf), new V(c.sxR, c.H, zf), new V(0, 7, 0), fmt(c.Ws), dc, bg);
+      }
+      var rx = Math.max(c.xR, xr);
+      dim(root, new V(rx, 0, zf), new V(rx, c.H, zf), new V(20, 0, 0), fmt(c.H), dc, bg);
+      dim(root, new V(c.xR, c.yBase, zf), new V(c.xR, c.y1, zf), new V(8, 0, 0), fmt(S.h1), dc, bg);
+      if (c.s1) dim(root, new V(c.xR, c.s1[0] + c.s1[1], zf), new V(c.xR, c.y2, zf), new V(8, 0, 0), fmt(S.h2), dc, bg);
+      dim(root, new V(c.xR, c.dryBase, zf), new V(c.xR, c.topY, zf), new V(8, 0, 0), fmt(S.h3), dc, bg);
+      dim(root, new V(xr, c.H, -c.D / 2), new V(xr, c.H, c.D / 2), new V(0, 8, 0), "derinlik " + fmt(c.D), dc, bg);
+      dim(root, new V(c.xL + t, c.yBase + 12, zf), new V(c.xR - t, c.yBase + 12, zf), new V(0, 0, 0.01), "iç " + fmt(c.inW), dc, bg);
+      if (c.sepet) dim(root, new V(c.siX0, 30, zf), new V(c.siX1, 30, zf), new V(0, 0, 0.01), "iç " + fmt(c.sIn), dc, bg);
+      if (S.yanRaf && !c.kayar && !c.sepet && c.sInW > 0) dim(root, new V(c.sxL + t, 30, zf), new V(c.sxR - t, 30, zf), new V(0, 0, 0.01), "iç " + fmt(c.sInW), dc, bg);
+      dim(root, new V(-S.alan / 2, 0.3, c.D / 2 + 22), new V(S.alan / 2, 0.3, c.D / 2 + 22), new V(0, 0, 4), "duvar arası " + fmt(S.alan), dc, bg);
+      if (S.makine) {
+        var ml = label("Vestel CMI 96301", col.fg, bg, 3.2); ml.position.set(c.cx, c.yBase + S.vH + 3, c.vFront + 2); root.add(ml);
+        var bl = label("Bosch WQJ2420XTR", col.fg, bg, 3.2); bl.position.set(c.cx, c.dryBase + S.bH + 3, c.bFront + 2); root.add(bl);
+      }
+      if (S.insan) { var pl = label("180 cm", col.fg, bg, 3.4); pl.position.set(-S.alan / 2 - 48, 192, c.D / 2 - 12); root.add(pl); }
+    }
+    updateInfo(c);
+  }
+
+  /* ---------- Kontroller ve parça listesi ---------- */
+  function st(v, ok, warn) { return v >= ok ? "ok" : v >= warn ? "warn" : "bad"; }
+  function updateInfo(c) {
+    var chips = [
+      ["Dış ölçü", fmt(c.Wt) + " × " + fmt(c.D + c.doorT) + " × " + fmt(c.H) + " cm"],
+      ["Makine bölmesi iç", fmt(c.inW) + " cm"]
+    ];
+    if (S.yanRaf) chips.push([c.sepet ? "Şişelik modülü iç" : c.kayar ? "Kayar raf genişliği" : "Raf modülü iç", fmt(c.sUse) + " cm"]);
+    document.getElementById("chips").innerHTML = chips.map(function (ch) { return '<span class="chip"><b>' + ch[0] + "</b>" + ch[1] + "</span>"; }).join("");
+
+    var vs = (c.inW - S.vW) / 2, bs = (c.inW - S.bW) / 2;
+    var L = [];
+    L.push([c.Wt <= S.alan - 0.5 ? "ok" : "bad", "Toplam genişlik", fmt(c.Wt) + " cm", "Duvar arası " + fmt(S.alan) + " cm, pay " + fmt(S.alan - c.Wt) + " cm"]);
+    L.push([st(vs, 1.5, 0.8), "Çamaşır makinesi yan boşluk", fmt(vs) + " cm", "Her yanda; titreşim ve takıp çıkarmak için en az 1,5 cm"]);
+    L.push([st(bs, 1.5, 0.8), "Kurutma makinesi yan boşluk", fmt(bs) + " cm", null]);
+    L.push([st(S.h1 - S.vH, 2, 1), "Çamaşır makinesi üst boşluk", fmt(S.h1 - S.vH) + " cm", null]);
+    L.push([st(S.h3 - S.bH, 3, 1.5), "Kurutma makinesi üst boşluk", fmt(S.h3 - S.bH) + " cm", "Ayaklar 1,5 cm'e kadar yükselir"]);
+    L.push([st(c.vRear, 8, 5), "Çamaşır makinesi arka boşluk", fmt(c.vRear) + " cm", "Su giriş ve tahliye hortumu için"]);
+    L.push([st(c.bRear, 5, 3), "Kurutma makinesi arka boşluk", fmt(c.bRear) + " cm", S.kapak !== "yok" ? "Kapak kapanınca kurutmanın kapağı 1 cm içeride kalacak şekilde" : "Makine önü dolap önüyle hizalı"]);
+    L.push([c.panelTop <= 180 ? "ok" : c.panelTop <= 192 ? "warn" : "bad", "Kurutma paneli yerden", fmt(c.panelTop) + " cm", "180 cm üstü rahatsız eder"]);
+    if (c.sepet) {
+      L.push([st(c.sPay, 0.6, 0.3), "Şişelik yan payı", fmt(c.sPay) + " cm", "Gövde içi " + fmt(c.sIn) + " cm, şişelik " + fmt(S.sgG) + " cm; ray tarafı makine dolabının yan paneli"]);
+      L.push([Math.min(c.comp1, c.comp2) >= S.sgY + 2 ? "ok" : "bad", "Şişelik bölme yükseklikleri", fmt(c.comp1) + " / " + fmt(c.comp2) + " cm", "Alt / üst; şişelik " + fmt(S.sgY) + " cm"]);
+      L.push(["info", "Şişelik arkasındaki boş derinlik", fmt(c.Dc - 0.5 - S.sgD) + " cm", "Daha derin bir model alınırsa burası kullanılır"]);
+    } else if (c.kayar) {
+      L.push([st(c.sUse, 10, 7), "Kayar modül raf genişliği", fmt(c.sUse) + " cm", "Korkuluklar arası; raf arası yükseklik " + fmt(c.gapU) + " cm"]);
+      L.push(["info", "Kayar modül tam açıkken", fmt(c.D - 8) + " cm", "Önde bu kadar boşluk gerekir"]);
+    } else if (S.yanRaf) L.push([st(c.sInW, 10, 7), "Raf modülü iç genişlik", fmt(c.sInW) + " cm", c.sideGap ? "Raf arası yükseklik " + fmt(c.sideGap) + " cm" : null]);
+    if (S.kapak !== "yok") L.push(["warn", "Kurutma havalandırması", "", "Kapak kapalıyken kurutma ısınır: çalışırken kapağı açık bırakın ya da panjurlu kapak yaptırın"]);
+    if (S.ts2 < 3.6) L.push(["warn", "Kurutma altı raf", fmt(S.ts2 * 10) + " mm", "18 mm'de altına yanlardan ve arkadan çıta ya da L profil koyun"]);
+    if (S.tabla) L.push(["warn", "Alt tabla", "var", "Sıkma titreşimi dolaba geçer; makinenin altına titreşim takozu koyun"]);
+    L.push(["info", "Önde gereken boşluk", fmt(Math.max(0, c.openDepth)) + " cm", "Kurutma kapağı açıkken dolap önünden itibaren"]);
+    document.getElementById("checks").innerHTML = L.map(function (r) {
+      return '<li><span class="dot ' + r[0] + '" aria-label="' + ({ ok: "uygun", warn: "dikkat", bad: "sorun", info: "bilgi" }[r[0]]) + '"></span><span>' + r[1] + '</span><span class="v">' + r[2] + "</span>" + (r[3] ? '<span class="n">' + r[3] + "</span>" : "") + "</li>";
+    }).join("");
+
+    var t = c.t, P = [];
+    P.push(["sub", "Makine dolabı"]);
+    P.push(["Yan panel", 2, fmt(c.Dc) + " × " + fmt(c.H), fmt(t * 10) + " mm"]);
+    P.push(["Tavan", 1, fmt(c.inW) + " × " + fmt(c.Dc), fmt(t * 10) + " mm"]);
+    if (S.tabla) P.push(["Alt tabla", 1, fmt(c.inW) + " × " + fmt(c.Dc), fmt(t * 10) + " mm"]);
+    if (c.s1) P.push(["Raf, çamaşır üstü", 1, fmt(c.inW) + " × " + fmt(c.Dc), fmt(S.ts1 * 10) + " mm"]);
+    P.push(["Raf, kurutma altı", 1, fmt(c.inW) + " × " + fmt(c.Dc), fmt(S.ts2 * 10) + " mm"]);
+    if (S.arka) P.push(["Arka panel" + (S.arkaKesim ? " (2 kesik)" : ""), 1, fmt(c.Wm) + " × " + fmt(c.H), "8 mm HDF"]);
+    if (S.kapak !== "yok" && c.doorRanges) {
+      var dw = S.kapak === "tek" ? c.Wm - 0.4 : (c.Wm - 0.7) / 2, cnt = S.kapak === "tek" ? 1 : 2;
+      P.push(["Kapak, alt", cnt, fmt(dw) + " × " + fmt(c.doorRanges[0][1] - c.doorRanges[0][0]), fmt(t * 10) + " mm"]);
+      P.push(["Kapak, üst", cnt, fmt(dw) + " × " + fmt(c.doorRanges[1][1] - c.doorRanges[1][0]), fmt(t * 10) + " mm"]);
+    }
+    if (c.sepet) {
+      P.push(["sub", "Şişelik modülü"]);
+      P.push(["Dış yan panel (MDF)", 1, fmt(c.Dc) + " × " + fmt(c.H), fmt(t * 10) + " mm"]);
+      P.push(["Tavan, taban, ara raf", 3, fmt(c.sIn) + " × " + fmt(c.Dc), fmt(t * 10) + " mm"]);
+      P.push(["Ön panel, alt", 1, fmt(c.Ws - 0.4) + " × " + fmt(c.fr[0][1] - c.fr[0][0]), fmt(t * 10) + " mm"]);
+      P.push(["Ön panel, üst", 1, fmt(c.Ws - 0.4) + " × " + fmt(c.fr[1][1] - c.fr[1][0]), fmt(t * 10) + " mm"]);
+      if (S.arka) P.push(["Arka panel", 1, fmt(c.Ws) + " × " + fmt(c.H), "8 mm HDF"]);
+      P.push(["Yandan raylı şişelik " + fmt(S.sgG) + " cm", 2, fmt(S.sgD) + " × " + fmt(S.sgY) + " (D × Y)", "hazır, metal"]);
+    } else if (c.kayar) {
+      P.push(["sub", "Kayar raf modülü"]);
+      P.push(["Ön panel", 1, fmt(c.Ws - 0.4) + " × " + fmt(c.H - 0.7), fmt(t * 10) + " mm"]);
+      P.push(["Arka dikme", 1, fmt(c.Wu) + " × " + fmt(c.uh), fmt(t * 10) + " mm"]);
+      P.push(["Raf (alt ve üst dahil)", c.nS, fmt(c.Wu) + " × " + fmt(c.sd), fmt(t * 10) + " mm"]);
+      P.push(["Sabit üst kapak", 1, fmt(c.Ws) + " × " + fmt(c.Dc), fmt(t * 10) + " mm"]);
+      P.push(["Korkuluk çubuğu", (c.nS - 1) * 2, "boy " + fmt(c.sd), "Ø 8–10 mm"]);
+      P.push(["Kiler kayar ray seti, alt + üst", 1, "boy ≈ " + fmt(c.Dc - 5), "tam açılım, ≥ 30 kg"]);
+    } else if (S.yanRaf) {
+      P.push(["sub", "Raf modülü"]);
+      P.push(["Yan panel", 2, fmt(c.Dc) + " × " + fmt(c.H), fmt(t * 10) + " mm"]);
+      P.push(["Tavan ve taban", 2, fmt(c.sInW) + " × " + fmt(c.Dc), fmt(t * 10) + " mm"]);
+      if (S.yanRafSay > 0) P.push(["Raf", S.yanRafSay, fmt(c.sInW) + " × " + fmt(c.Dc), fmt(t * 10) + " mm"]);
+      if (S.arka) P.push(["Arka panel", 1, fmt(c.Ws) + " × " + fmt(c.H), "8 mm HDF"]);
+    }
+    document.getElementById("parts").innerHTML = "<thead><tr><th>Parça</th><th>Adet</th><th>En × Boy</th><th>Kalınlık</th></tr></thead><tbody>" +
+      P.map(function (p) { return p[0] === "sub" ? '<tr class="sub"><td colspan="4">' + p[1] + "</td></tr>" : "<tr><td>" + p[0] + '</td><td class="m">' + p[1] + '</td><td class="m">' + p[2] + '</td><td class="m">' + p[3] + "</td></tr>"; }).join("") + "</tbody>";
+  }
+
+  /* ---------- Kamera görünümleri ---------- */
+  var viewBtns = Array.prototype.slice.call(document.querySelectorAll("[data-view]"));
+  function setView(v) {
+    var c = last || calc(), H = c.H, tg = new THREE.Vector3(-15, H * 0.5, 0);
+    var half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    var dist = Math.max((H * 0.5 + 25) / half, ((S.alan + 160) * 0.5 / Math.max(camera.aspect, 0.3)) / half);
+    var dir = { "3d": [0.42, 0.28, 0.86], on: [0, 0, 1], yan: [1, 0, 0.02], ust: [0, 1, 0.02] }[v];
+    var d = new THREE.Vector3(dir[0], dir[1], dir[2]).normalize().multiplyScalar(dist * (v === "3d" ? 1.05 : 1));
+    camera.position.copy(tg).add(d); controls.target.copy(tg); controls.update();
+    viewBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.view === v ? "true" : "false"); });
+  }
+  viewBtns.forEach(function (b) { b.addEventListener("click", function () { setView(b.dataset.view); }); });
+
+  /* Tema değişince sahne renklerini yenile */
+  try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", build); } catch (e) {}
+  new MutationObserver(build).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  renderForm(); resize(); build(); setView("3d");
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(build);
+  renderer.setAnimationLoop(function () { controls.update(); renderer.render(scene, camera); });
+})();
+</script>
