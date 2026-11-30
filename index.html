@@ -144,13 +144,13 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
 <script>
 (function () {
   "use strict";
-  var KEY = "camasir-dolabi-3b-v7";
+  var KEY = "camasir-dolabi-3b-v8";
   var DEF = {
     alan: 81, pay: 1, yanRaf: true, yanGen: 13.5, yanTaraf: "sol", cekme: 75, cekmeUst: 0,
     sgG: 11, sgD: 47, sgY: 49,
     derinlik: 72, t: 1.8, arka: true, arkaKesim: true, renk: "kirik",
     h1: 88, h3: 90, kapak: "yok", mentese: "sag", kapakAci: 35,
-    ara: true, araY: 26, araCek: 45,
+    ara: true, araY: 8, araCek: 70,
     ust: true, toplam: 230, ustRaf: 0, ustAci: 25,
     tavan: 244, kirisAlti: false, kiris: 231.6,
     makine: true, boschAc: false,
@@ -198,12 +198,12 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
       { k: "mentese", l: "Menteşe tarafı", t: "seg", opts: [["sol", "Sol"], ["sag", "Sağ"]], show: function () { return S.kapak === "tek"; } },
       { k: "kapakAci", l: "Makine kapağı açıklığı", t: "range", min: 0, max: 110, step: 1, u: "°", show: function () { return S.kapak !== "yok"; } }
     ]},
-    { title: "Modül 3: sepet bölmesi", items: [
-      { k: "ara", l: "Kayar tablalı sepet bölmesi", t: "bool" },
-      { k: "araY", l: "Bölme yüksekliği (taban dahil)", t: "range", min: 15, max: 45, step: 0.5, u: "cm", show: function () { return S.ara; } },
+    { title: "Makineler arası kayar tabla", items: [
+      { k: "ara", l: "İki makine arasında kayar tabla", t: "bool" },
+      { k: "araY", l: "Tabla bölmesi yüksekliği (taban dahil)", t: "range", min: 6, max: 30, step: 0.5, u: "cm", show: function () { return S.ara; } },
       { k: "araCek", l: "Tablayı dışarı çek", t: "range", min: 0, max: 100, step: 1, u: "%", show: function () { return S.ara; } }
     ]},
-    { title: "Modül 4: üst dolap", items: [
+    { title: "Üst dolap", items: [
       { k: "ust", l: "Üstte kapaklı dolap", t: "bool" },
       { k: "toplam", l: "Toplam yükseklik", t: "range", min: 190, max: 260, step: 0.5, u: "cm", show: function () { return S.ust; } },
       { k: "ustRaf", l: "Raf sayısı", t: "num", min: 0, max: 3, step: 1, u: "adet", show: function () { return S.ust; } },
@@ -435,17 +435,18 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
     } else { c.div = null; c.mi0 = c.X0 + t; c.mi1 = c.X1 - t; c.mo0 = c.X0; c.mo1 = c.X1; }
     c.inW = c.mi1 - c.mi0; c.cx = (c.mi0 + c.mi1) / 2; c.sIn = S.yanRaf ? c.si1 - c.si0 : 0;
     c.iW = c.Wt - 2 * t;                                   /* yatay parçalar: dış yanların arası */
-    c.h1 = S.h1; c.m1Top = S.h1 + t; c.dryBase = c.m1Top + t; c.H = c.dryBase + S.h3 + t;
-    c.m1H = c.m1Top; c.m2H = c.H - c.m1Top;
-    c.ara = S.ara; c.aH = c.ara ? S.araY : 0; c.aTop = c.H + c.aH;
-    c.ust = S.ust; c.Htot = c.ust ? Math.max(S.toplam, c.aTop + 2 * t + 8) : c.aTop; c.uH = c.Htot - c.aTop;
+    /* yığın (alttan): M1 çamaşır · kayar tabla bölmesi (isteğe bağlı) · M2 kurutma · üst dolap */
+    c.h1 = S.h1; c.m1Top = S.h1 + t;
+    c.ara = S.ara; c.aH = c.ara ? S.araY : 0; c.aTop = c.m1Top + c.aH;
+    c.m2Bot = c.aTop; c.dryBase = c.m2Bot + t; c.H = c.dryBase + S.h3 + t;
+    c.m1H = c.m1Top; c.m2H = c.H - c.m2Bot;
+    c.ust = S.ust; c.Htot = c.ust ? Math.max(S.toplam, c.H + 2 * t + 8) : c.H; c.uH = c.Htot - c.H;
     c.trayW = c.iW - 2.6; c.trayD = c.Dc - 2;
     var doors = S.kapak !== "yok"; c.doorT = doors ? t : 0;
     c.vFront = doors ? c.zFront - 1 - S.vK : c.zFront; c.bFront = doors ? c.zFront - 1 - S.bK : c.zFront;
     c.vRear = (c.vFront - S.vD) - c.zBackIn; c.bRear = (c.bFront - S.bD) - c.zBackIn;
     c.panelTop = c.dryBase + S.bH;
-    c.mid = c.m1Top;                                       /* M1 tavanı ile M2 tabanının birleştiği çizgi */
-    c.fr = [[0.5, c.mid - 0.15], [c.mid + 0.15, c.H - 0.2]];
+    c.fr = [[0.5, c.m1Top - 0.15], [c.m2Bot + 0.15, c.H - 0.2]];
     c.sPay = c.sIn - S.sgG; c.comp1 = S.h1 - t; c.comp2 = S.h3;
     c.ceil = S.kirisAlti ? S.kiris : S.tavan; c.clear = c.ceil - c.Htot;
     c.openDepth = (c.bFront - S.bD) + 109.6 - (c.zFront + c.doorT);
@@ -458,7 +459,7 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
     if (S.yanRaf) { P.push([1, "Ara dikme", 1, Dc, S.h1, t, "şişelik rayları buna"]); P.push([1, "Şişelik tabanı", 1, c.sIn, Dc, t, ""]); P.push([1, "Şişelik ön paneli", 1, c.Ws - 0.4, c.fr[0][1] - c.fr[0][0], t, "4 kenar bant"]); }
     if (S.arka) P.push([1, "Arka panel" + (S.arkaKesim ? " (kesikli)" : ""), 1, c.Wt, c.m1H, 0.8, ""]);
     P.push([2, "Dış yan panel", 2, Dc, S.h3, t, "taban ile tavan arasında"]);
-    P.push([2, "Taban, tam genişlik", 1, W, Dc, t, "M1'in tavanına oturur, kurutma bunun üstünde; ön + 2 yan kenar bant"]);
+    P.push([2, "Taban, tam genişlik", 1, W, Dc, t, "alttaki modüle oturur, kurutma bunun üstünde; ön + 2 yan kenar bant"]);
     P.push([2, "Tavan, tam genişlik", 1, W, Dc, t, "ön + 2 yan kenar bant"]);
     if (S.yanRaf) { P.push([2, "Ara dikme", 1, Dc, S.h3, t, ""]); P.push([2, "Şişelik ön paneli", 1, c.Ws - 0.4, c.fr[1][1] - c.fr[1][0], t, "4 kenar bant"]); }
     if (S.arka) P.push([2, "Arka panel" + (S.arkaKesim ? " (kesikli)" : ""), 1, c.Wt, c.m2H, 0.8, ""]);
@@ -467,9 +468,8 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
       P.push([1, "Makine kapağı", n, dw, c.fr[0][1] - c.fr[0][0], t, ""]); P.push([2, "Makine kapağı", n, dw, c.fr[1][1] - c.fr[1][0], t, ""]);
     }
     if (c.ara) {
-      P.push([3, "Taban, tam genişlik", 1, W, Dc, t, "M2'nin tavanına oturur; ön + 2 yan kenar bant"]);
-      P.push([3, "Yan panel", 2, Dc, c.aH - t, t, "tabanın üstünde durur; üstünü M4'ün tabanı kapatır"]);
-      if (!c.ust) P.push([3, "Tavan", 1, iW, Dc, t, "yanların arasına girer"]);
+      P.push([3, "Taban, tam genişlik", 1, W, Dc, t, "çamaşır modülünün tavanına oturur; ön + 2 yan kenar bant"]);
+      P.push([3, "Yan şerit", 2, Dc, c.aH - t, t, "tabanın üstünde; ray buna vidalanır, üstünü kurutma modülünün tabanı kapatır"]);
       P.push([3, "Kayar tabla", 1, c.trayW, c.trayD, t, "yanları yok, 4 kenar bant; tam açılım rayı"]);
       if (S.arka) P.push([3, "Arka panel", 1, c.Wt, c.aH, 0.8, ""]);
     }
@@ -510,7 +510,7 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
     }
     function panel(g, x0, x1, y0, y1) { box(g, x1 - x0, y1 - y0, zc1 - zc0, (x0 + x1) / 2, (y0 + y1) / 2, (zc0 + zc1) / 2, carcass, edge); }
     var g1 = new THREE.Group(), g2 = new THREE.Group(), g3 = new THREE.Group(), g4 = new THREE.Group();
-    g2.position.y = e; g3.position.y = 2 * e; g4.position.y = (c.ara ? 3 : 2) * e;
+    g3.position.y = e; g2.position.y = (c.ara ? 2 : 1) * e; g4.position.y = (c.ara ? 3 : 2) * e;
     root.add(g1); root.add(g2); root.add(g3); root.add(g4);
     var holeX = (c.cx - c.X0) - 22.5;
 
@@ -522,32 +522,30 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
     if (S.arka) backPanel(g1, c.X0, 0, c.Wt, c.m1H, -c.D / 2, c.tb, S.arkaKesim ? [[holeX, 45, 45, 30]] : [], hdf);
     /* Modül 2: kurutma makinesi + üst şişelik */
     panel(g2, c.X0, c.X0 + t, c.dryBase, c.H - t); panel(g2, c.X1 - t, c.X1, c.dryBase, c.H - t);
-    panel(g2, c.X0, c.X1, c.m1Top, c.dryBase); panel(g2, c.X0, c.X1, c.H - t, c.H);
+    panel(g2, c.X0, c.X1, c.m2Bot, c.dryBase); panel(g2, c.X0, c.X1, c.H - t, c.H);
     if (c.div) panel(g2, c.div[0], c.div[1], c.dryBase, c.H - t);
-    if (S.arka) backPanel(g2, c.X0, c.m1Top, c.Wt, c.m2H, -c.D / 2, c.tb, S.arkaKesim ? [[holeX, t + 45, 45, 30]] : [], hdf);
-    /* Modül 3: sepet bölmesi, kayar tabla (yanları yok) */
+    if (S.arka) backPanel(g2, c.X0, c.m2Bot, c.Wt, c.m2H, -c.D / 2, c.tb, S.arkaKesim ? [[holeX, t + 45, 45, 30]] : [], hdf);
+    /* Ara modül: iki makine arasında kayar tabla (yanları yok); çekilir, üstüne sepet konur */
     if (c.ara) {
-      panel(g3, c.X0, c.X1, c.H, c.H + t);
-      panel(g3, c.X0, c.X0 + t, c.H + t, c.aTop); panel(g3, c.X1 - t, c.X1, c.H + t, c.aTop);
-      if (!c.ust) panel(g3, c.X0 + t, c.X1 - t, c.aTop - t, c.aTop);
-      if (S.arka) backPanel(g3, c.X0, c.H, c.Wt, c.aH, -c.D / 2, c.tb, [], hdf);
-      var ty0 = c.H + t + 1.2, tzc = (zc0 + zc1) / 2 - 0.5, tray = new THREE.Group();
+      panel(g3, c.X0, c.X1, c.m1Top, c.m1Top + t);
+      panel(g3, c.X0, c.X0 + t, c.m1Top + t, c.aTop); panel(g3, c.X1 - t, c.X1, c.m1Top + t, c.aTop);
+      if (S.arka) backPanel(g3, c.X0, c.m1Top, c.Wt, c.aH, -c.D / 2, c.tb, [], hdf);
+      var ty0 = c.m1Top + t + 1.2, tzc = (zc0 + zc1) / 2 - 0.5, tray = new THREE.Group();
       tray.position.z = c.trayD * S.araCek / 100; g3.add(tray);
       [-1, 1].forEach(function (s) {
         box(g3, 0.6, 3.5, c.trayD, s * (c.iW / 2 - 0.3), ty0 + t / 2, tzc, chrome, null);
         box(tray, 0.6, 3, c.trayD, s * (c.iW / 2 - 0.95), ty0 + t / 2, tzc, chrome, null);
       });
       box(tray, c.trayW, t, c.trayD, 0, ty0 + t / 2, tzc, carcass, edge);
-      var nB = Math.max(1, Math.floor(c.trayW / 25)), bwB = (c.trayW - (nB + 1) * 1.5) / nB, bhB = Math.max(6, Math.min(22, c.aH - t - 6)), bdB = Math.min(38, c.trayD - 6);
-      var wick = mat(0xb8956a, { roughness: 0.95 });
-      for (var b = 0; b < nB; b++) {
-        var bx = -c.trayW / 2 + 1.5 + bwB / 2 + b * (bwB + 1.5);
-        box(tray, bwB, bhB, bdB, bx, ty0 + t + bhB / 2, zc1 - 3 - bdB / 2, wick, 0x7a5c3a);
+      var pullOut = c.trayD * S.araCek / 100;
+      if (pullOut >= 34) {   /* tabla çekilince üstüne konan çamaşır sepeti (örnek) */
+        var bdB = Math.min(36, pullOut - 2), wick = mat(0xb8956a, { roughness: 0.95 });
+        box(tray, 52, 26, bdB, 0, ty0 + t + 13, zc1 - 1 - bdB / 2, wick, 0x7a5c3a);
       }
     }
     /* Modül 4: üst dolap */
     if (c.ust) {
-      var u0 = c.aTop;
+      var u0 = c.H;
       panel(g4, c.X0, c.X0 + t, u0 + t, c.Htot); panel(g4, c.X1 - t, c.X1, u0 + t, c.Htot);
       panel(g4, c.X0, c.X1, u0, u0 + t); panel(g4, c.X0 + t, c.X1 - t, c.Htot - t, c.Htot);
       var nR = S.ustRaf, gapR = (c.uH - 2 * t - nR * t) / (nR + 1);
@@ -615,14 +613,12 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
       dim(root, new V(X1, 0, zf), new V(X1, S.h1, zf), new V(8, 0, 0), fmt(S.h1), dc, bg);
       dim(root, new V(X1, c.dryBase, zf), new V(X1, c.H - t, zf), new V(8, 0, 0), fmt(S.h3), dc, bg);
       dim(root, new V(X0, 0, zf), new V(X0, c.m1Top, zf), new V(-8, 0, 0), "M1 " + fmt(c.m1H), dc, bg);
-      dim(root, new V(X0, c.m1Top, zf), new V(X0, c.H, zf), new V(-8, 0, 0), "M2 " + fmt(c.m2H), dc, bg);
-      if (c.ara) {
-        dim(root, new V(X0, c.H, zf), new V(X0, c.aTop, zf), new V(-8, 0, 0), "M3 " + fmt(c.aH), dc, bg);
-        dim(root, new V(X1, c.H + t, zf), new V(X1, c.aTop, zf), new V(8, 0, 0), fmt(c.aH - t), dc, bg);
-      }
+      var mn = 2;
+      if (c.ara) { dim(root, new V(X0, c.m1Top, zf), new V(X0, c.aTop, zf), new V(-8, 0, 0), "M2 " + fmt(c.aH), dc, bg); mn = 3; }
+      dim(root, new V(X0, c.m2Bot, zf), new V(X0, c.H, zf), new V(-8, 0, 0), "M" + mn + " " + fmt(c.m2H), dc, bg);
       if (c.ust) {
-        dim(root, new V(X0, c.aTop, zf), new V(X0, c.Htot, zf), new V(-8, 0, 0), (c.ara ? "M4 " : "M3 ") + fmt(c.uH), dc, bg);
-        dim(root, new V(X1, c.aTop, zf), new V(X1, c.Htot, zf), new V(8, 0, 0), fmt(c.uH), dc, bg);
+        dim(root, new V(X0, c.H, zf), new V(X0, c.Htot, zf), new V(-8, 0, 0), "M" + (mn + 1) + " " + fmt(c.uH), dc, bg);
+        dim(root, new V(X1, c.H, zf), new V(X1, c.Htot, zf), new V(8, 0, 0), fmt(c.uH), dc, bg);
       }
       dim(root, new V(X1, c.Htot, -c.D / 2), new V(X1, c.Htot, c.D / 2), new V(0, 8, 0), "derinlik " + fmt(c.D), dc, bg);
       dim(root, new V(c.mi0, 12, zf), new V(c.mi1, 12, zf), new V(0, 0, 0.01), "iç " + fmt(c.inW), dc, bg);
@@ -636,9 +632,10 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
       if (S.insan) { var pl = label("180 cm", col.fg, bg, 3.4); pl.position.set(-S.alan / 2 - 48, 192, c.D / 2 - 12); root.add(pl); }
     }
     if (e > 0) {
-      var ML = [["Modül 1", c.m1H / 2, 0], ["Modül 2", c.m1Top + c.m2H / 2, e]];
-      if (c.ara) ML.push(["Modül 3", c.H + c.aH / 2, 2 * e]);
-      if (c.ust) ML.push([c.ara ? "Modül 4" : "Modül 3", c.aTop + c.uH / 2, (c.ara ? 3 : 2) * e]);
+      var ML = [["Modül 1", c.m1H / 2, 0]];
+      if (c.ara) ML.push(["Modül 2 · tabla", c.m1Top + c.aH / 2, e]);
+      ML.push([c.ara ? "Modül 3" : "Modül 2", c.m2Bot + c.m2H / 2, (c.ara ? 2 : 1) * e]);
+      if (c.ust) ML.push([c.ara ? "Modül 4" : "Modül 3", c.H + c.uH / 2, (c.ara ? 3 : 2) * e]);
       ML.forEach(function (m) { var lb = label(m[0], col.fg, col.panel, 4.4); lb.position.set(c.X1 + 18, m[1] + m[2], c.zFront); root.add(lb); });
     }
     updateInfo(c);
@@ -648,7 +645,7 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
   function st(v, ok, warn) { return v >= ok ? "ok" : v >= warn ? "warn" : "bad"; }
   function updateInfo(c) {
     var chips = [["Dış ölçü", fmt(c.Wt) + " × " + fmt(c.D + c.t) + " × " + fmt(c.Htot) + " cm"],
-                 ["Modüller", fmt(c.m1H) + " / " + fmt(c.m2H) + (c.ara ? " / " + fmt(c.aH) : "") + (c.ust ? " / " + fmt(c.uH) : "") + " cm"],
+                 ["Modüller", fmt(c.m1H) + (c.ara ? " / " + fmt(c.aH) : "") + " / " + fmt(c.m2H) + (c.ust ? " / " + fmt(c.uH) : "") + " cm"],
                  ["Tavana", fmt(c.clear) + " cm"]];
     document.getElementById("chips").innerHTML = chips.map(function (ch) { return '<span class="chip"><b>' + ch[0] + "</b>" + ch[1] + "</span>"; }).join("");
     var vs = (c.inW - S.vW) / 2, bs = (c.inW - S.bW) / 2, L = [];
@@ -665,20 +662,20 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
       L.push([st(c.sPay, 0.6, 0.3), "Şişelik yan payı", fmt(c.sPay) + " cm", "Bölme içi " + fmt(c.sIn) + " cm, şişelik " + fmt(S.sgG) + " cm; raylar ara dikmeye"]);
       L.push([Math.min(c.comp1, c.comp2) >= S.sgY + 2 ? "ok" : "bad", "Şişelik bölme yükseklikleri", fmt(c.comp1) + " / " + fmt(c.comp2) + " cm", "Alt / üst; şişelik " + fmt(S.sgY) + " cm"]);
     }
-    if (c.ara) L.push([st(c.aH - c.t, 20, 14), "Sepet bölmesi iç yüksekliği", fmt(c.aH - c.t) + " cm", "Tabla dahil; sepet yüksekliği en fazla " + fmt(c.aH - 2 * c.t - 3) + " cm. Tabla " + fmt(c.trayW) + " × " + fmt(c.trayD) + " cm"]);
+    if (c.ara) L.push(["info", "Kayar tabla", fmt(c.trayW) + " × " + fmt(c.trayD) + " cm", "Yerden " + fmt(c.m1Top + c.t + 1.2) + " cm; çekip üstüne sepet koyulur. Ray yuvası " + fmt(c.aH - c.t) + " cm"]);
     if (c.ust) {
-      L.push([st(c.uH - 2 * c.t, 15, 10), "Üst dolap iç yüksekliği", fmt(c.uH - 2 * c.t) + " cm", "Kapak yerden " + fmt(c.aTop) + "–" + fmt(c.Htot) + " cm; uzanmak için basamak gerekebilir"]);
+      L.push([st(c.uH - 2 * c.t, 15, 10), "Üst dolap iç yüksekliği", fmt(c.uH - 2 * c.t) + " cm", "Kapak yerden " + fmt(c.H) + "–" + fmt(c.Htot) + " cm; uzanmak için basamak gerekebilir"]);
     }
-    var kgs = [c.kg[1], c.kg[2]]; if (c.ara) kgs.push(c.kg[3]); if (c.ust) kgs.push(c.kg[4]);
+    var kgs = [c.kg[1]]; if (c.ara) kgs.push(c.kg[3]); kgs.push(c.kg[2]); if (c.ust) kgs.push(c.kg[4]);
     L.push(["info", "Modül ağırlıkları (yaklaşık)", kgs.map(function (k) { return Math.round(k); }).join(" / ") + " kg", "Makineler, şişelikler ve raylar hariç; iki kişi taşır"]);
     if (S.kapak !== "yok") L.push(["warn", "Kurutma havalandırması", "", "Kapak kapalıyken kurutma ısınır: çalışırken kapağı açık bırakın"]);
     L.push(["info", "Önde gereken boşluk", fmt(Math.max(0, c.openDepth)) + " cm", "Kurutma kapağı açıkken dolap önünden itibaren"]);
     document.getElementById("checks").innerHTML = L.map(function (r) {
       return '<li><span class="dot ' + r[0] + '" aria-label="' + ({ ok: "uygun", warn: "dikkat", bad: "sorun", info: "bilgi" }[r[0]]) + '"></span><span>' + r[1] + '</span><span class="v">' + r[2] + "</span>" + (r[3] ? '<span class="n">' + r[3] + "</span>" : "") + "</li>";
     }).join("");
-    var names = { 1: "Modül 1 · alt, çamaşır makinesi", 2: "Modül 2 · kurutma makinesi", 3: "Modül 3 · sepet bölmesi", 4: (c.ara ? "Modül 4" : "Modül 3") + " · üst dolap" };
+    var names = { 1: "Modül 1 · çamaşır makinesi", 3: "Modül 2 · kayar tabla", 2: (c.ara ? "Modül 3" : "Modül 2") + " · kurutma makinesi", 4: (c.ara ? "Modül 4" : "Modül 3") + " · üst dolap" };
     var hs = { 1: c.m1H, 2: c.m2H, 3: c.aH, 4: c.uH }, html = "<thead><tr><th>Parça</th><th>Adet</th><th>Ölçü</th><th>Kalınlık</th></tr></thead><tbody>";
-    [1, 2, 3, 4].forEach(function (m) {
+    [1, 3, 2, 4].forEach(function (m) {
       var rows = c.parts.filter(function (p) { return p[0] === m; }); if (!rows.length) return;
       html += '<tr class="sub"><td colspan="4">' + names[m] + " <span>· " + fmt(c.Wt) + " × " + fmt(c.D) + " × " + fmt(hs[m]) + " cm · ≈ " + Math.round(c.kg[m]) + " kg</span></td></tr>";
       rows.forEach(function (p) {
