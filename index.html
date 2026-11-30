@@ -445,7 +445,7 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
     c.kt = S.kt; c.m2Bot = c.aTop; c.dryBase = c.m2Bot + c.kt; c.H = c.dryBase + S.h3 + t;
     c.m1H = c.m1Top; c.m2H = c.H - c.m2Bot;
     c.ust = S.ust; c.Htot = c.ust ? Math.max(S.toplam, c.H + 2 * t + 8) : c.H; c.uH = c.Htot - c.H;
-    c.trayW = c.iW - 2.6; c.trayD = c.Dc - 2;
+    c.trayW = c.iW - 2.6; c.trayD = Math.min(60, c.Dc - 2);   /* arkada kablo/hortum kanalı kalsın */
     var doors = S.kapak !== "yok"; c.doorT = doors ? t : 0;
     c.vFront = doors ? c.zFront - 1 - S.vK : c.zFront; c.bFront = doors ? c.zFront - 1 - S.bK : c.zFront;
     c.vRear = (c.vFront - S.vD) - c.zBackIn; c.bRear = (c.bFront - S.bD) - c.zBackIn;
@@ -474,7 +474,7 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
     if (c.ara) {
       P.push([3, "Taban, tam genişlik", 1, W, Dc, t, "çamaşır modülünün tavanına oturur; ön + 2 yan kenar bant"]);
       P.push([3, "Yan şerit", 2, Dc, c.aH - t, t, "tabanın üstünde; ray buna vidalanır, üstünü kurutma modülünün tabanı kapatır"]);
-      P.push([3, "Kayar tabla", 1, c.trayW, c.trayD, t, "yanları yok, 4 kenar bant; tam açılım rayı"]);
+      P.push([3, "Kayar tabla", 1, c.trayW, c.trayD, t, "yanları yok, 4 kenar bant; arkada kablo/hortum kanalı kalır"]);
       if (S.arka) P.push([3, "Arka panel", 1, c.Wt, c.aH, 0.8, ""]);
     }
     if (c.ust) {
@@ -528,13 +528,13 @@ tr.sub td span { color: var(--muted); font-weight: 500; }
     panel(g2, c.X0, c.X0 + t, c.dryBase, c.H - t); panel(g2, c.X1 - t, c.X1, c.dryBase, c.H - t);
     panel(g2, c.X0, c.X1, c.m2Bot, c.dryBase); panel(g2, c.X0, c.X1, c.H - t, c.H);
     if (c.div) panel(g2, c.div[0], c.div[1], c.dryBase, c.H - t);
-    if (S.arka) backPanel(g2, c.X0, c.m2Bot, c.Wt, c.m2H, -c.D / 2, c.tb, S.arkaKesim ? [[holeX, t + 45, 45, 30]] : [], hdf);
+    if (S.arka) backPanel(g2, c.X0, c.m2Bot, c.Wt, c.m2H, -c.D / 2, c.tb, S.arkaKesim ? [[holeX, c.kt + 45, 45, 30]] : [], hdf);
     /* Ara modül: iki makine arasında kayar tabla (yanları yok); çekilir, üstüne sepet konur */
     if (c.ara) {
       panel(g3, c.X0, c.X1, c.m1Top, c.m1Top + t);
       panel(g3, c.X0, c.X0 + t, c.m1Top + t, c.aTop); panel(g3, c.X1 - t, c.X1, c.m1Top + t, c.aTop);
       if (S.arka) backPanel(g3, c.X0, c.m1Top, c.Wt, c.aH, -c.D / 2, c.tb, [], hdf);
-      var ty0 = c.m1Top + t + 1.2, tzc = (zc0 + zc1) / 2 - 0.5, tray = new THREE.Group();
+      var ty0 = c.m1Top + t + 1.2, tzc = zc1 - 0.5 - c.trayD / 2, tray = new THREE.Group();
       tray.position.z = c.trayD * S.araCek / 100; g3.add(tray);
       [-1, 1].forEach(function (s) {
         box(g3, 0.6, 3.5, c.trayD, s * (c.iW / 2 - 0.3), ty0 + t / 2, tzc, chrome, null);
